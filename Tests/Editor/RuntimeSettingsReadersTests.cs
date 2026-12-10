@@ -23,21 +23,6 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
             Object.DestroyImmediate(m_Override);
         }
 
-        [TestCase(true, CompositionLayersRuntimeSettings.SplashBackgroundType.Passthrough, true)]
-        [TestCase(true, CompositionLayersRuntimeSettings.SplashBackgroundType.SolidColor, false)]
-        [TestCase(false, CompositionLayersRuntimeSettings.SplashBackgroundType.Passthrough, false)]
-        [TestCase(false, CompositionLayersRuntimeSettings.SplashBackgroundType.SolidColor, false)]
-        public void PassthroughSplashScreenEnabled_ReadsLookup(
-            bool splashEnabled, CompositionLayersRuntimeSettings.SplashBackgroundType backgroundType, bool expected)
-        {
-            var serialized = new SerializedObject(m_Override);
-            serialized.FindProperty("m_EnableSplashScreen").boolValue = splashEnabled;
-            serialized.FindProperty("m_BackgroundType").enumValueIndex = (int)backgroundType;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-
-            Assert.AreEqual(expected, CompositionLayersRuntimeSettings.PassthroughSplashScreenEnabled);
-        }
-
         [TestCase(true)]
         [TestCase(false)]
         public void EmulationGate_ReadsLookup(bool emulationInStandalone)

@@ -16,6 +16,11 @@
     "defineConstraints": [],
     "versionDefines": [
         {
+            "name": "com.unity.modules.ui",
+            "expression": "1.0.0",
+            "define": "UNITY_MODULES_UI"
+        },
+        {
             "name": "com.unity.xr.interaction.toolkit",
             "expression": "3.6.1",
             "define": "UNITY_XR_INTERACTION_TOOLKIT_3_6_1_OR_NEWER"

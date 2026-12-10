@@ -9,7 +9,6 @@ using Object = UnityEngine.Object;
 
 namespace UnityEditor.XR.CompositionLayers.Editor.ProjectValidation
 {
-#pragma warning disable CS0618 // CompositionLayerBuildValidationRule is obsolete for use outside the package.
     /// <summary>
     /// Project Validation rules for the <see cref="CompositionLayersRuntimeSettings"/> asset: an error, one per reason,
     /// until it is set up for builds, and a warning while an earlier version's copy is left in a <c>Resources</c>
@@ -28,7 +27,7 @@ namespace UnityEditor.XR.CompositionLayers.Editor.ProjectValidation
         readonly RuntimeSettingsLocations m_Locations;
         readonly Func<Object[]> m_GetPreloadedAssets;
         readonly Action<Object[]> m_SetPreloadedAssets;
-        bool m_HasOldAsset;
+        CompositionLayersRuntimeSettings m_OldAssetFoundBySearch;
         CompositionLayersRuntimeSettings m_NewAssetFoundBySearch;
         int m_CachedChangeCount = -1;
 
@@ -40,7 +39,7 @@ namespace UnityEditor.XR.CompositionLayers.Editor.ProjectValidation
             m_SetPreloadedAssets = setPreloadedAssets;
         }
 
-        internal static CompositionLayerBuildValidationRule CreateMigrateRule(RuntimeSettingsValidation validation)
+        internal static CompositionLayerValidationRule CreateMigrateRule(RuntimeSettingsValidation validation)
         {
             return CreateSetupRule(
                 validation,
@@ -49,7 +48,7 @@ namespace UnityEditor.XR.CompositionLayers.Editor.ProjectValidation
                 GetFixItMessage(RuntimeSettingsMessages.k_MigrateButton));
         }
 
-        internal static CompositionLayerBuildValidationRule CreateMissingRule(RuntimeSettingsValidation validation)
+        internal static CompositionLayerValidationRule CreateMissingRule(RuntimeSettingsValidation validation)
         {
             return CreateSetupRule(
                 validation,
@@ -58,7 +57,7 @@ namespace UnityEditor.XR.CompositionLayers.Editor.ProjectValidation
                 GetFixItMessage(RuntimeSettingsMessages.k_CreateButton));
         }
 
-        internal static CompositionLayerBuildValidationRule CreateNotPreloadedRule(RuntimeSettingsValidation validation)
+        internal static CompositionLayerValidationRule CreateNotPreloadedRule(RuntimeSettingsValidation validation)
         {
             return CreateSetupRule(
                 validation,
@@ -73,10 +72,10 @@ namespace UnityEditor.XR.CompositionLayers.Editor.ProjectValidation
         }
 
         // Each setup rule fails in a different case, and all run the same setup step.
-        static CompositionLayerBuildValidationRule CreateSetupRule(
+        static CompositionLayerValidationRule CreateSetupRule(
             RuntimeSettingsValidation validation, string message, Func<bool> fails, string fixItMessage)
         {
-            return new CompositionLayerBuildValidationRule
+            return new CompositionLayerValidationRule
             {
                 Message = message,
                 CheckPredicate = () => !fails(),
@@ -89,9 +88,9 @@ namespace UnityEditor.XR.CompositionLayers.Editor.ProjectValidation
             };
         }
 
-        internal static CompositionLayerBuildValidationRule CreateOldCopyRule(RuntimeSettingsValidation validation)
+        internal static CompositionLayerValidationRule CreateOldCopyRule(RuntimeSettingsValidation validation)
         {
-            return new CompositionLayerBuildValidationRule
+            return new CompositionLayerValidationRule
             {
                 Message = "Duplicate settings assets. Composition Layers uses " +
                     $"{validation.m_Locations.DefaultAssetPath}. The old {k_AssetFileName} in your project's " +
@@ -109,7 +108,7 @@ namespace UnityEditor.XR.CompositionLayers.Editor.ProjectValidation
         internal bool HasOldAsset()
         {
             RefreshProjectSearch();
-            return m_HasOldAsset;
+            return m_OldAssetFoundBySearch != null;
         }
 
         internal bool HasNewAsset() => TryFindNewAsset(m_GetPreloadedAssets(), out _);
@@ -123,6 +122,20 @@ namespace UnityEditor.XR.CompositionLayers.Editor.ProjectValidation
             var preloadedAssets = m_GetPreloadedAssets();
             return TryFindNewAsset(preloadedAssets, out var settings)
                 && !RuntimeSettingsSetup.IsSetUp(settings, preloadedAssets);
+        }
+
+        /// <summary>
+        /// Finds the settings asset in the same order as <see cref="RuntimeSettingsLookup.TryFindAsset"/>, which builds
+        /// use, so a rule and the build check the same asset.
+        /// </summary>
+        internal bool TryFindAsset(out CompositionLayersRuntimeSettings settings)
+        {
+            if (TryFindNewAsset(m_GetPreloadedAssets(), out settings))
+                return true;
+
+            RefreshProjectSearch();
+            settings = m_OldAssetFoundBySearch;
+            return settings != null;
         }
 
         // Finds the asset in the same order as RuntimeSettingsLookup.TryFindNewAsset. Preloaded Assets can change
@@ -144,7 +157,7 @@ namespace UnityEditor.XR.CompositionLayers.Editor.ProjectValidation
             if (m_CachedChangeCount == s_AssetDatabaseChangeCount)
                 return;
 
-            m_HasOldAsset = RuntimeSettingsLookup.TryFindOldAsset(m_Locations, out _);
+            RuntimeSettingsLookup.TryFindOldAsset(m_Locations, out m_OldAssetFoundBySearch);
             RuntimeSettingsLookup.TryFindByType(m_Locations, inResourcesFolder: false, out m_NewAssetFoundBySearch);
             m_CachedChangeCount = s_AssetDatabaseChangeCount;
         }
@@ -208,5 +221,4 @@ namespace UnityEditor.XR.CompositionLayers.Editor.ProjectValidation
             }
         }
     }
-#pragma warning restore CS0618
 }

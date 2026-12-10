@@ -48,6 +48,12 @@ namespace Unity.XR.CompositionLayers.Tests.Layers
         }
 
         [Test]
+        public void LayerDataType_IsSerializable([ValueSource(nameof(s_UserLayerTypes))] Type layerType)
+        {
+            Assert.IsTrue(layerType.IsSerializable, $"{layerType.Name} is missing [Serializable].");
+        }
+
+        [Test]
         public void GetLayerDescriptor_UnknownType_ReturnsEmpty()
         {
             var descriptor = CompositionLayerUtils.GetLayerDescriptor(k_UnknownTypeFullName);

@@ -1,3 +1,4 @@
+#if UNITY_XR_INTERACTION_TOOLKIT_3_6_1_OR_NEWER
 using UnityEngine;
 
 namespace Unity.XR.CompositionLayers.UIInteraction
@@ -83,3 +84,4 @@ namespace Unity.XR.CompositionLayers.UIInteraction
         }
     }
 }
+#endif

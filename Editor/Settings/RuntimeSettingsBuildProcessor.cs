@@ -48,7 +48,7 @@ namespace Unity.XR.CompositionLayers.Editor
         // created, as every Meta OpenXR Android build did, only warns.
         static bool ChangesPlayer(CompositionLayersRuntimeSettings settings)
         {
-            return settings.EnableSplashScreen || settings.IsEmulationInStandaloneEnabled;
+            return settings.IsSplashScreenEnabled || settings.IsEmulationInStandaloneEnabled;
         }
 
         // A player registers every preloaded settings asset as it loads, so which one it ends up using isn't defined.

@@ -15,11 +15,13 @@ namespace Unity.XR.CompositionLayers.UIInteraction
         public Transform CompositionLayerTransform { get => m_CompositionLayerTransform; }
         Transform m_CompositionLayerTransform;
 
+#if UNITY_MODULES_UI
         /// <summary>
         /// Reference to the Canvas this element is attached to
         /// </summary>
         public Canvas Canvas { get => m_Canvas; }
         Canvas m_Canvas;
+#endif
         RectTransform m_CanvasRectTransform;
 
         /// <summary>
@@ -34,8 +36,10 @@ namespace Unity.XR.CompositionLayers.UIInteraction
             m_CompositionLayerTransform = GetComponentInParent<CompositionLayer>()?.transform;
             if (m_CompositionLayerTransform == null)
                 m_CompositionLayerTransform = GetComponent<CompositionLayer>()?.transform;
+#if UNITY_MODULES_UI
             m_Canvas = GetComponentInParent<Canvas>();
             m_CanvasRectTransform = m_Canvas?.GetComponent<RectTransform>();
+#endif
             m_RectTransform = GetComponent<RectTransform>();
         }
 

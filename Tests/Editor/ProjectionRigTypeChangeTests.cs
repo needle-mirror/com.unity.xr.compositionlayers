@@ -17,7 +17,7 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
     /// </summary>
     class ProjectionRigTypeChangeTests : CompositionLayerManagerTestBase
     {
-        // ProjectionEyeRigUtil assigns the rig a user layer named after it; any non-default layer stands in for that.
+        // ProjectionEyeRigWindow assigns the rig a user layer named after it; any non-default layer stands in for that.
         const int k_RigGameObjectLayer = 8;
         const HideFlags k_HiddenTexturesExtension = HideFlags.HideInInspector | HideFlags.HideInHierarchy;
 
@@ -167,9 +167,7 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
         CompositionLayer CreateRigFromMenu()
         {
             CompositionLayerEditorUtils.CreateLayerGameObjectMenuItem(typeof(ProjectionLayerRigData));
-#pragma warning disable CS0618
-            ProjectionEyeRigUtil.CloseWindow();
-#pragma warning restore CS0618
+            ProjectionEyeRigWindow.CloseWindow();
 
             var layer = Selection.activeGameObject.GetComponent<CompositionLayer>();
             layer.gameObject.layer = k_RigGameObjectLayer;

@@ -16,6 +16,8 @@ Composition Layers can render textures with great fidelity, which makes them ide
 
 > [!NOTE]
 >  Composition Layer UI components are dependent on XR Interaction Toolkit version 3.6.1 or newer. You will be prompted to install XRI into your project when you create a Composition Layer UI component if XRI is not already present. If an older version of XRI is installed, UI interaction is unavailable until you upgrade it.
+>
+> Composition Layer UI also requires the built-in UI module (`com.unity.modules.ui`), which provides the `Canvas` component. Installing XRI enables it, so the same prompt applies when the UI module is disabled.
 
 ## Create Composition Layer UI
 

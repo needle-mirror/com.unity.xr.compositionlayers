@@ -29,7 +29,7 @@ The **Splash Screen** section contains the following settings. For how to set up
 | :---------- | :---------- | :-------------- |
 | **Enable Splash Screen** | Disabled | Displays a splash screen on a composition layer when the application starts. When you enable this setting, XR Composition Layers adds the `CompositionSplash` scene to the start of the scene list in **Build Settings**. When you disable it, XR Composition Layers removes the scene from the list. The other splash screen settings appear only when this setting is enabled. |
 | **Splash Image** | None | The texture to display on the splash screen. If you leave this empty, the splash screen displays the Made with Unity logo. |
-| **Background Type** | **Solid Color** | The background behind the splash screen. **Solid Color** displays **Background Color**. **Passthrough** displays the passthrough camera image, if the device supports it. When you select **Passthrough**, configure your [HDR settings](xref:xr-layers-transparency#hdr-transparency). |
+| **Background Type** | **Solid Color** | The background behind the splash screen. **Solid Color** displays **Background Color**. **Passthrough** displays the passthrough camera image, if the device supports it. When you select **Passthrough**, configure your [HDR settings](xref:xr-layers-transparency#hdr-transparency). To show Passthrough on the system loading screen for Meta Horizon OS, refer to [Enable Passthrough pre-splash screen](https://docs.unity3d.com/Packages/com.unity.xr.meta-openxr@7.0/manual/features/camera/passthrough.html#pre-splash-screen) (Unity OpenXR: Meta). |
 | **Background Color** | `#231F20` | The color behind the splash screen texture. Appears only when **Background Type** is **Solid Color**. |
 | **Splash Duration** | `3` | The time in seconds to display the splash screen, not including the fade in and fade out. |
 | **Fade In Duration** | `2` | The time in seconds to fade in the splash screen. |
@@ -40,6 +40,8 @@ The **Splash Screen** section contains the following settings. For how to set up
 | **Layer Type** | **Quad** | The type of composition layer that displays the splash screen, **Quad** or **Cylinder**. The page then displays the settings of the selected layer type, such as the size of a quad or the radius of a cylinder. |
 
 When the splash screen is enabled, the section also displays any problems with the scene list in **Build Settings** or the splash screen in **Player Settings**.
+
+If the settings asset has splash screen settings from an earlier version of XR Composition Layers, the section displays **Convert Splash Screen Settings**, which converts them and keeps your splash image and timing. For more information, refer to [Upgrade to Composition Layers 7.0](xref:xr-layers-upgrade-guide-7.0#splash-logos).
 
 > [!NOTE]
 > XR Composition Layers preloads the settings asset in builds, so the **Splash Image** texture stays in memory while the application runs. If you disable the splash screen, also clear **Splash Image** to keep the texture out of your build.

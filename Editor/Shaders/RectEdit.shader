@@ -13,7 +13,6 @@ Shader "Unlit/XRCompositionLayers/Editor/Rects"
 
         Pass
         {
-            Fog { Mode Off }
             CGPROGRAM
             #pragma multi_compile COMPOSITION_SOURCE COMPOSITION_DEST
             #pragma vertex vert

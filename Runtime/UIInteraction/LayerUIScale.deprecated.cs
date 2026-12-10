@@ -9,37 +9,37 @@ namespace Unity.XR.CompositionLayers.UIInteraction
         /// <summary>
         /// Obsolete. Use <see cref="TexturesExtension"/> instead.
         /// </summary>
-        [Obsolete("texturesExtension is obsolete as of Composition Layers 7.0.0-pre.1. Use TexturesExtension instead. The field will be removed in a future release.")]
+        [Obsolete("texturesExtension is no longer supported as of Composition Layers 7.0.0-pre.2. Use TexturesExtension instead.", true)]
         protected TexturesExtension texturesExtension;
 
         /// <summary>
         /// Obsolete. Use <see cref="CanvasRect"/> instead.
         /// </summary>
-        [Obsolete("canvasRect is obsolete as of Composition Layers 7.0.0-pre.1. Use CanvasRect instead. The field will be removed in a future release.")]
+        [Obsolete("canvasRect is no longer supported as of Composition Layers 7.0.0-pre.2. Use CanvasRect instead.", true)]
         protected RectTransform canvasRect;
 
         /// <summary>
         /// Obsolete. Use <see cref="CanvasSizeX"/> instead.
         /// </summary>
-        [Obsolete("canvasSizeX is obsolete as of Composition Layers 7.0.0-pre.1. Use CanvasSizeX instead. The field will be removed in a future release.")]
+        [Obsolete("canvasSizeX is no longer supported as of Composition Layers 7.0.0-pre.2. Use CanvasSizeX instead.", true)]
         protected float canvasSizeX = -1;
 
         /// <summary>
         /// Obsolete. Use <see cref="CanvasSizeY"/> instead.
         /// </summary>
-        [Obsolete("canvasSizeY is obsolete as of Composition Layers 7.0.0-pre.1. Use CanvasSizeY instead. The field will be removed in a future release.")]
+        [Obsolete("canvasSizeY is no longer supported as of Composition Layers 7.0.0-pre.2. Use CanvasSizeY instead.", true)]
         protected float canvasSizeY = -1;
 
         /// <summary>
         /// Obsolete. Use <see cref="CanvasScaleX"/> instead.
         /// </summary>
-        [Obsolete("canvasScaleX is obsolete as of Composition Layers 7.0.0-pre.1. Use CanvasScaleX instead. The field will be removed in a future release.")]
+        [Obsolete("canvasScaleX is no longer supported as of Composition Layers 7.0.0-pre.2. Use CanvasScaleX instead.", true)]
         protected float canvasScaleX = -1;
 
         /// <summary>
         /// Obsolete. Use <see cref="CanvasScaleY"/> instead.
         /// </summary>
-        [Obsolete("canvasScaleY is obsolete as of Composition Layers 7.0.0-pre.1. Use CanvasScaleY instead. The field will be removed in a future release.")]
+        [Obsolete("canvasScaleY is no longer supported as of Composition Layers 7.0.0-pre.2. Use CanvasScaleY instead.", true)]
         protected float canvasScaleY = -1;
     }
 }

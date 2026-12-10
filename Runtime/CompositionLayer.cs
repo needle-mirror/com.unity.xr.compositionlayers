@@ -6,6 +6,7 @@ using System.Collections.Generic;
 
 #if UNITY_EDITOR
 using UnityEditor;
+using UnityEditor.SceneManagement;
 #endif
 
 namespace Unity.XR.CompositionLayers
@@ -38,15 +39,17 @@ namespace Unity.XR.CompositionLayers
     [DefaultExecutionOrder(int.MinValue)]
     public sealed class CompositionLayer : MonoBehaviour
     {
-#if UNITY_EDITOR
+#if UNITY_EDITOR && UNITY_MODULES_UI
         readonly Type k_UIMirrorComponentType = Type.GetType(
             "Unity.XR.CompositionLayers.UIInteraction.InteractableUIMirror, Unity.XR.CompositionLayers.UIInteraction");
 #endif
+#if UNITY_MODULES_UI
         [SerializeField, HideInInspector]
         Canvas m_UICanvas;
 
         [SerializeField, HideInInspector]
         Component m_UIMirrorComponent;
+#endif
 
         [SerializeField, HideInInspector]
         Component m_LayerOutline;
@@ -442,9 +445,21 @@ namespace Unity.XR.CompositionLayers
                 return;
             }
 
+            // During a scene load the component may not have finished loading yet, and destroying it then logs an error.
+            EditorApplication.delayCall += DestroyLegacyOutlineComponent;
+        }
+
+        void DestroyLegacyOutlineComponent()
+        {
+            if (this == null || Application.isPlaying || m_LayerOutline == null)
+            {
+                return;
+            }
+
             DestroyImmediate(m_LayerOutline);
             m_LayerOutline = null;
             EditorUtility.SetDirty(this);
+            EditorSceneManager.MarkSceneDirty(gameObject.scene);
         }
 #endif
 
@@ -498,7 +513,7 @@ namespace Unity.XR.CompositionLayers
         /// <seealso cref="MonoBehaviour"/>=
         void OnTransformChildrenChanged()
         {
-#if UNITY_EDITOR
+#if UNITY_EDITOR && UNITY_MODULES_UI
             // Do not create a UI layer if not a Quad or Cylinder layer
             var layerDataType = LayerData?.GetType();
             if (layerDataType != typeof(QuadLayerData) && layerDataType != typeof(CylinderLayerData))

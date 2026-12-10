@@ -11,7 +11,6 @@ using Object = UnityEngine.Object;
 
 namespace Unity.XR.CompositionLayers.Tests.Editor
 {
-#pragma warning disable CS0618 // The validation types are obsolete for use outside the package.
     class RuntimeSettingsSetupRuleTests : RuntimeSettingsTestBase
     {
         const string k_NoAsset = "no asset";
@@ -132,11 +131,11 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
                 RuntimeSettingsValidation.CreateNotPreloadedRule(projectValidation),
                 RuntimeSettingsValidation.CreateOldCopyRule(projectValidation),
             };
-            var issues = new List<CompositionLayerBuildValidationRule>();
+            var issues = new List<CompositionLayerValidationRule>();
 
             foreach (var buildTargetGroup in new[] { BuildTargetGroup.Android, BuildTargetGroup.Standalone })
             {
-                CompositionLayerProjectValidation.GetAllValidationIssues(issues, buildTargetGroup);
+                CompositionLayerValidationRules.GetAllValidationIssues(issues, buildTargetGroup);
                 foreach (var expected in expectedRules)
                 {
                     Assert.IsNotNull(
@@ -146,9 +145,9 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
             }
         }
 
-        Dictionary<string, CompositionLayerBuildValidationRule> CreateSetupRules()
+        Dictionary<string, CompositionLayerValidationRule> CreateSetupRules()
         {
-            return new Dictionary<string, CompositionLayerBuildValidationRule>
+            return new Dictionary<string, CompositionLayerValidationRule>
             {
                 { k_MigrateRule, RuntimeSettingsValidation.CreateMigrateRule(m_Validation) },
                 { k_MissingRule, RuntimeSettingsValidation.CreateMissingRule(m_Validation) },
@@ -211,5 +210,4 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
             }
         }
     }
-#pragma warning restore CS0618
 }

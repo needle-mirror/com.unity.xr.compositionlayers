@@ -75,15 +75,15 @@ namespace Unity.XR.CompositionLayers
 
             var lerpPosition = Vector3.Lerp(
                 compositionLayer.transform.position,
-                GetTargetPosition(m_Settings.LockToHorizon),
-                Time.deltaTime * m_Settings.FollowSpeed);
+                GetTargetPosition(m_Settings.IsSplashScreenLockedToHorizon),
+                Time.deltaTime * m_Settings.SplashScreenFollowSpeed);
             var lerpRotation = Quaternion.Lerp(
                 compositionLayer.transform.rotation,
-                GetTargetRotation(m_Settings.LockToHorizon),
-                Time.deltaTime * m_Settings.FollowSpeed);
+                GetTargetRotation(m_Settings.IsSplashScreenLockedToHorizon),
+                Time.deltaTime * m_Settings.SplashScreenFollowSpeed);
 
             compositionLayer.transform.position = TransformPointToNearestPointOnSphere(
-                lerpPosition, camera.transform.position, m_Settings.FollowDistance);
+                lerpPosition, camera.transform.position, m_Settings.SplashScreenFollowDistance);
             compositionLayer.transform.rotation = lerpRotation;
         }
 
@@ -104,22 +104,22 @@ namespace Unity.XR.CompositionLayers
             m_MainCameraRendered = true;
 
             compositionLayer.transform.position = TransformPointToNearestPointOnSphere(
-                GetTargetPosition(m_Settings.LockToHorizon),
+                GetTargetPosition(m_Settings.IsSplashScreenLockedToHorizon),
                 cam.transform.position,
-                m_Settings.FollowDistance);
-            compositionLayer.transform.rotation = GetTargetRotation(m_Settings.LockToHorizon);
+                m_Settings.SplashScreenFollowDistance);
+            compositionLayer.transform.rotation = GetTargetRotation(m_Settings.IsSplashScreenLockedToHorizon);
         }
 
         void SetupLayer()
         {
             // Set layer type
-            switch (m_Settings.LayerType)
+            switch (m_Settings.SplashScreenLayerType)
             {
                 case CompositionLayersRuntimeSettings.Layer.Quad:
-                    compositionLayer.ChangeLayerDataType(m_Settings.QuadLayerData);
+                    compositionLayer.ChangeLayerDataType(m_Settings.SplashScreenQuadLayerData);
                     break;
                 case CompositionLayersRuntimeSettings.Layer.Cylinder:
-                    compositionLayer.ChangeLayerDataType(m_Settings.CylinderLayerData);
+                    compositionLayer.ChangeLayerDataType(m_Settings.SplashScreenCylinderLayerData);
                     break;
             }
         }
@@ -129,7 +129,8 @@ namespace Unity.XR.CompositionLayers
             if (m_Settings == null)
                 return false;
 
-            if (m_Settings.BackgroundType != CompositionLayersRuntimeSettings.SplashBackgroundType.Passthrough)
+            if (m_Settings.SplashScreenBackgroundType !=
+                CompositionLayersRuntimeSettings.SplashBackgroundType.Passthrough)
                 return false;
 
             Type passthroughType = CompositionLayerManager.PassthroughLayerType;
@@ -176,44 +177,44 @@ namespace Unity.XR.CompositionLayers
         async AsyncReturnType DisplaySplashscreens()
         {
             // Set splash texture
-            if (m_Settings.SplashImage != null)
-                splashTexture.LeftTexture = m_Settings.SplashImage;
+            if (m_Settings.SplashScreenImage != null)
+                splashTexture.LeftTexture = m_Settings.SplashScreenImage;
 
             // Hide splash screen
             SetColorScale(new Vector4(colorScaleBias.Scale.x, colorScaleBias.Scale.y, colorScaleBias.Scale.z, 0.0f));
 
             // Fade in
-            if (m_Settings.FadeInDuration <= 0)
+            if (m_Settings.SplashScreenFadeInDuration <= 0)
             {
                 SetColorScale(new Vector4(colorScaleBias.Scale.x, colorScaleBias.Scale.y, colorScaleBias.Scale.z, 1.0f));
             }
             else
             {
                 float timer = 0.0f;
-                while (timer < m_Settings.FadeInDuration)
+                while (timer < m_Settings.SplashScreenFadeInDuration)
                 {
                     timer += Time.deltaTime;
-                    SetColorScale(ColorScaleBiasLerp(timer, m_Settings.FadeInDuration));
+                    SetColorScale(ColorScaleBiasLerp(timer, m_Settings.SplashScreenFadeInDuration));
                     await WaitForEndOfFrame();
                 }
             }
 
             // Wait for splash duration
-            await WaitForSeconds(m_Settings.SplashDuration);
+            await WaitForSeconds(m_Settings.SplashScreenDuration);
 
             // Fade out
-            if (m_Settings.FadeOutDuration <= 0)
+            if (m_Settings.SplashScreenFadeOutDuration <= 0)
             {
                 SetColorScale(new Vector4(colorScaleBias.Scale.x, colorScaleBias.Scale.y, colorScaleBias.Scale.z, 0.0f));
             }
             else
             {
                 float timer = 0.0f;
-                while (timer < m_Settings.FadeOutDuration)
+                while (timer < m_Settings.SplashScreenFadeOutDuration)
                 {
                     timer += Time.deltaTime;
                     SetColorScale(ColorScaleBiasLerp(
-                        m_Settings.FadeOutDuration - timer, m_Settings.FadeOutDuration));
+                        m_Settings.SplashScreenFadeOutDuration - timer, m_Settings.SplashScreenFadeOutDuration));
                     await WaitForEndOfFrame();
                 }
             }
@@ -236,7 +237,7 @@ namespace Unity.XR.CompositionLayers
                 return;
 
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = passthrough ? Color.clear : m_Settings.BackgroundColor;
+            camera.backgroundColor = passthrough ? Color.clear : m_Settings.SplashScreenBackgroundColor;
         }
 
         Vector4 ColorScaleBiasLerp(float timer, float duration)
@@ -276,7 +277,8 @@ namespace Unity.XR.CompositionLayers
         Vector3 GetTargetPosition(bool lockToHorizon = false)
         {
             Camera camera = GetMainCamera();
-            Vector3 target = camera.transform.position + camera.transform.forward * m_Settings.FollowDistance;
+            Vector3 target = camera.transform.position +
+                camera.transform.forward * m_Settings.SplashScreenFollowDistance;
             return lockToHorizon ? new Vector3(target.x, camera.transform.position.y, target.z) : target;
         }
 

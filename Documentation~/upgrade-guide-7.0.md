@@ -19,12 +19,20 @@ Composition Layer UI interaction now requires XR Interaction Toolkit 3.6.1 or ne
 
 To upgrade, [update XR Interaction Toolkit](xref:um-upm-ui-update) to 3.6.1 or newer in the Package Manager. The Interactable UI Mirror inspector also detects an XR Interaction Toolkit version older than 3.6.1 and offers to upgrade it.
 
-## Deprecated direct calls to CompositionLayerExtension lifecycle methods
+## CompositionLayerExtension lifecycle methods are protected
 
-`CompositionLayerExtension.Awake`, `OnEnable`, `OnDisable` and `OnDestroy` are Unity callbacks that the package drives. In 7.0 they are marked obsolete and will become `protected` in a future release.
+`CompositionLayerExtension.Awake`, `OnEnable`, `OnDisable` and `OnDestroy` are `protected virtual` instead of `public virtual`. They're Unity callbacks that the package drives, so code outside an extension can no longer call them.
 
-- Don't call these methods directly on an extension. Unity drives the extension lifecycle, and calling the methods by hand could register or unregister the extension twice.
-- If you have a custom extension that overrides one of these methods, it keeps working. The compiler warns that the override targets an obsolete member. Add the same `[Obsolete]` attribute to your override to clear the warning and pass the notice on to anything that calls your subclass directly. No other change is needed until the methods become `protected`, at which point the override changes from `public` to `protected`.
+To upgrade, change each override from `public override` to `protected override`. Calls to the base method, such as `base.OnDestroy()`, keep working. Remove any `[Obsolete]` attribute you added to the override for Composition Layers 2.7.0 or 7.0.0-pre.1.
+
+If a script calls one of these methods on an extension, replace the call with the action that makes Unity call the method:
+
+| **Instead of** | **Use** |
+| :--- | :--- |
+| `extension.Awake()` | Remove the call. Unity calls `Awake` when it loads the extension. |
+| `extension.OnEnable()` | `extension.enabled = true;` |
+| `extension.OnDisable()` | `extension.enabled = false;` |
+| `extension.OnDestroy()` | `Destroy(extension);` |
 
 ## Removed ReportStateChange
 
@@ -43,7 +51,7 @@ To upgrade, report property changes through `UpdateValue`. When your subclass mo
 
 ## Deprecated helper, editor, and validation types
 
-The following types are obsolete in Composition Layers 7.0.0-pre.1 and will be removed in a future release:
+The following types are obsolete, and as of Composition Layers 7.0.0-pre.2 code that references them fails to compile. They will be removed in a future release:
 
 - `CompositionLayerAnalyticsBuildProcessor`
 - `CompositionLayerProjectValidation`, `CompositionLayerProjectValidationRuleSetup`, `CompositionLayerBuildValidationRule`
@@ -51,7 +59,7 @@ The following types are obsolete in Composition Layers 7.0.0-pre.1 and will be r
 - `ProjectionEyeRigUtil` (the Projection Eye Rig editor window)
 - `GraphicsSettingsHelpers`
 
-Nothing changes in the Editor or at runtime. If your code references one of these types directly, it compiles with a warning. Remove any references to these types. There's no replacement.
+Nothing changes in the Editor or at runtime. Remove any references to these types. There's no replacement.
 
 <a id="move-the-runtime-settings-out-of-resources"></a>
 ## Moved the runtime settings asset out of Resources
@@ -69,42 +77,75 @@ If the active build profile overrides **Player Settings**, it has its own **Prel
 If a settings asset already exists outside a `Resources` folder, Composition Layers uses it and ignores the old asset, but the old asset is still included in builds because everything in a `Resources` folder is. Project Validation displays a warning that an old copy of `CompositionLayersRuntimeSettings.asset` is still in a `Resources` folder. **Fix** deletes the old asset and its **Preloaded Assets** entry. Before you select **Fix** or **Fix All**, make sure the asset in `Assets/XR/Settings/` has the settings you want. To find the old asset, search for `CompositionLayersRuntimeSettings` in the **Project** window. Select it to compare: its **Inspector** shows its settings, read-only, and names the asset in use. Copy any settings you want to keep to the new asset on the **Composition Layers** settings page.
 
 <a id="runtime-settings-api"></a>
-## Changed runtime settings base class and deprecated Instance
+## Changed runtime settings base class and obsolete Instance
 
 `CompositionLayersRuntimeSettings` now derives from `ScriptableObject` instead of the XR Core Utilities `ScriptableSettings<T>` class. Code that uses members inherited from `ScriptableSettings<T>` on this class no longer compiles.
 
-`CompositionLayersRuntimeSettings.Instance` is obsolete in Composition Layers 7.0.0-pre.1 and will be removed in a future release. Code that uses it compiles with a warning. It returns the project's settings, or the default settings if the project has no settings asset. Unlike earlier versions, it never creates the asset.
+`CompositionLayersRuntimeSettings.Instance` is no longer supported, and code that uses it fails to compile. It has no replacement. Configure the settings in **Edit** > **Project Settings** > **XR Plug-in Management** > **Composition Layers**.
 
-To read the settings from code, add a serialized `CompositionLayersRuntimeSettings` field to your component, and assign `Assets/XR/Settings/CompositionLayersRuntimeSettings.asset` to it in the **Inspector**. The splash screen properties, such as `EnableSplashScreen` and `SplashDuration`, and `PassthroughSplashScreenEnabled` are unchanged.
+<a id="splash-screen-api"></a>
+## Obsolete splash screen properties
+
+Composition Layers no longer supports reading the splash screen settings from scripts. Code that reads the following properties of `CompositionLayersRuntimeSettings` fails to compile:
+
+- `PassthroughSplashScreenEnabled`
+- `EnableSplashScreen`, `SplashImage`, `SplashDuration`, `FadeInDuration` and `FadeOutDuration`
+- `BackgroundType` and `BackgroundColor`
+- `FollowSpeed`, `FollowDistance` and `LockToHorizon`
+- `LayerType`, `QuadLayerData` and `CylinderLayerData`
+
+These properties have no replacement, because these settings are configured in Project Settings and aren't meant to be read from scripts. Remove any code that reads them. The splash screen keeps working, and you configure it in **Edit** > **Project Settings** > **XR Plug-in Management** > **Composition Layers**. The `SplashBackgroundType` and `Layer` enums are unchanged.
+
+### Passthrough pre-splash screen on Meta Quest
+
+In earlier versions, when the splash screen used a **Passthrough** background, Unity OpenXR: Meta also turned on the Meta Quest Passthrough pre-splash screen. OpenXR Meta 7.0 no longer reads the Composition Layers splash screen settings, so the pre-splash screen depends only on its own setting.
+
+If your project uses a **Passthrough** splash screen background on Meta Quest, enable **Passthrough Pre Splash Screen** in the **Meta Quest: Camera (Passthrough)** feature settings to keep the pre-splash screen. For more information, refer to [Enable Passthrough pre-splash screen](xref:meta-openxr-camera-passthrough#pre-splash-screen) (Unity OpenXR: Meta).
+
+<a id="splash-logos"></a>
+## Convert splash screen settings
+
+Composition Layers 7.0 stores the splash image and its timing in a new format. A settings asset saved by an earlier version keeps its **Splash Image**, **Splash Duration**, **Fade In Duration** and **Fade Out Duration** in the earlier format. The earlier format is deprecated. The splash screen still shows these settings, and Project Validation shows a warning until you convert the asset.
+
+To convert the asset, do either of the following:
+
+- Go to **Edit** > **Project Settings** > **XR Plug-in Management** > **Composition Layers** and select **Convert Splash Screen Settings**.
+- Go to **Edit** > **Project Settings** > **XR Plug-in Management** > **Project Validation** and select **Fix** next to the splash screen settings issue.
+
+The conversion keeps your splash image and timing, and saves the asset. Commit the changed `CompositionLayersRuntimeSettings.asset` to version control.
+
+In a future major release, the conversion becomes required: Project Validation shows an error, and builds with the splash screen on fail until you convert the asset. A later major release removes the conversion and the earlier format, so convert your settings now, before you upgrade past it.
 
 ## Deprecated ImageFilters members
 
-All `ImageFilters` members, other than `ImageFilters.AlphaMode`, are now obsolete. The `RenderPipeline` enum, the parameter structs and the `Blit` methods keep working and will be removed in a future release.
+All `ImageFilters` members, other than `ImageFilters.AlphaMode`, are obsolete, and as of Composition Layers 7.0.0-pre.2 code that references the `RenderPipeline` enum, the parameter structs or the `Blit`, `BlitMirrorView`, `BeginBatch` and `EndBatch` methods fails to compile. Remove any references. There's no replacement. They will be removed in a future release.
 
-`MirrorViewRenderer.AlphaMode` is obsolete. Use the `AlphaBlendMode` property, which reads and writes the same value. The field remains so code that passes it by `ref` or `out` keeps compiling, and it will be removed in a future release.
+`MirrorViewRenderer.AlphaMode` is obsolete, and code that references it fails to compile. Use the `AlphaBlendMode` property instead. Scenes and prefabs saved with earlier versions keep their alpha mode, which now loads into `AlphaBlendMode`. The field will be removed in a future release.
 
 ## Renamed public API
 
-Renamed public API members to follow C# and Unity conventions. Previous names are now obsolete members that forward to the new equivalent. Unity's script updater rewrites references to the new names the next time the project is opened in the Unity Editor. The following table outlines the previous API name and its equivalent replacement.
+Renamed public API members to follow C# and Unity conventions. Code that references a previous name fails to compile with an error that names the replacement. Unity's script updater rewrites references to the new names the next time the project is opened in the Unity Editor. The following table outlines the previous API name and its equivalent replacement.
 
 | **Previous name** | **Replacement name** |
 | :--- | :--- |
 | `TexturesExtension.sourceTexture` | `SourceTexture` |
 | `CompositionLayerManager.mainCameraCache` | `MainCameraCache` |
 
-`CompositionLayerDataAttribute.SuggestedExtenstionTypes` is obsolete. Use the `SuggestedExtensionTypes` property, which reads and writes the same value and works as a named argument in `[CompositionLayerData(...)]`. The field remains so existing attribute usages compile, and it will be removed in a future release. The script updater can't rewrite it, because a field can't be rewritten to a property, so rename it yourself.
+`CompositionLayerDataAttribute.SuggestedExtenstionTypes` is obsolete, and attribute usages that set it fail to compile. Use the `SuggestedExtensionTypes` property instead, which works as a named argument in `[CompositionLayerData(...)]`. The field will be removed in a future release. The script updater can't rewrite it, because a field can't be rewritten to a property, so rename it yourself.
 
-Subclasses of `LayerUIScale`: the protected fields `texturesExtension`, `canvasRect`, `canvasSizeX`, `canvasSizeY`, `canvasScaleX` and `canvasScaleY` are obsolete. Use the new protected properties `TexturesExtension`, `CanvasRect`, `CanvasSizeX`, `CanvasSizeY`, `CanvasScaleX` and `CanvasScaleY`, which read and write the same values. The fields remain so subclasses compile, and they will be removed in a future release. The script updater can't rewrite these either.
+Subclasses of `LayerUIScale`: the protected fields `texturesExtension`, `canvasRect`, `canvasSizeX`, `canvasSizeY`, `canvasScaleX` and `canvasScaleY` are obsolete. Code that references them fails to compile. Use the new protected properties `TexturesExtension`, `CanvasRect`, `CanvasSizeX`, `CanvasSizeY`, `CanvasScaleX` and `CanvasScaleY` instead. The fields will be removed in a future release. The script updater can't rewrite these either.
+
+Rebuild any assembly compiled against an earlier version that uses `SuggestedExtenstionTypes`, `MirrorViewRenderer.AlphaMode` or the protected `LayerUIScale` fields. These assemblies still load, but the package ignores the values they set through those fields.
 
 ## EmulationLayerUniversalScriptableRendererFeature is obsolete
 
-`EmulationLayerUniversalScriptableRendererFeature` does nothing in Composition Layers 7.0. In 2.6, code that referenced it compiled with a warning. In 7.0, code that references it produces a compile error.
+`EmulationLayerUniversalScriptableRendererFeature` does nothing in Composition Layers 7.0, and code that references it produces a compile error.
 
 To upgrade, delete the feature from your URP Renderer assets, and remove any code references to it.
 
 ## Deprecated High Definition Render Pipeline support
 
-High Definition Render Pipeline (HDRP) support for in-Editor layer emulation and the Mirror View Renderer is deprecated, and will be removed in a future release. HDRP still works in this release, and the package logs a warning when HDRP is active. `EmulationLayerHighDefinitionUnderlayCustomPass`, `EmulationLayerHighDefinitionOverlayCustomPass`, `ImageFilters.RenderPipeline.HighDefinition` and `RenderPipelineUtility.IsHDRenderPipeline` are marked obsolete, and code that references them compiles with a warning.
+High Definition Render Pipeline (HDRP) support for in-Editor layer emulation and the Mirror View Renderer is deprecated, and will be removed in a future release. HDRP still works in this release, and the package logs a warning when HDRP is active. `EmulationLayerHighDefinitionUnderlayCustomPass`, `EmulationLayerHighDefinitionOverlayCustomPass` and `RenderPipelineUtility.IsHDRenderPipeline` are marked obsolete, and code that references them compiles with a warning. `ImageFilters.RenderPipeline.HighDefinition` fails to compile, along with the other obsolete `ImageFilters` members.
 
 To upgrade, use the Universal Render Pipeline (URP) for layer emulation and the Mirror View Renderer.
 
@@ -133,7 +174,7 @@ The setting now applies only to Windows, macOS, and Linux players with no XR dis
 
 After the setting is removed, these players render composition layers through emulation. To keep composition layers out of these players now and after the removal, deactivate the layers' GameObjects. For more information, refer to [Keep layers out of builds without XR](xref:xr-layers-enable#keep-layers-out-of-builds-without-xr).
 
-If your code reads `EmulationInStandalone`, it compiles with a warning. Remove the reference.
+Code that reads `EmulationInStandalone` fails to compile. Remove the reference.
 
 <a id="emulation-in-play-mode"></a>
 ## Removed Emulation In Play Mode preference

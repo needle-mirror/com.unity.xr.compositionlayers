@@ -81,8 +81,6 @@ namespace Unity.XR.CompositionLayers.Emulation.Implementations
             if (mesh != null && !m_ValuesChanged)
                 return;
 
-            // TODO dynamic step count was causing an issue when scrubbing the fov slider.
-            // var stepCount = (int)m_FOV / 10;
             // Cropping to maintain aspect ratio if enabled.
             FixAspectRatio();
             var stepCount = 32;

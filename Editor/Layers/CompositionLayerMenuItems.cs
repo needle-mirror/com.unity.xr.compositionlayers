@@ -10,7 +10,7 @@ namespace Unity.XR.CompositionLayers.Layers.Editor
         static void CreateQuadLayerUIPanel()
         {
             CompositionLayerEditorUtils.CreateLayerGameObjectMenuItem(typeof(QuadLayerData));
-            CompositionLayerEditorUtils.AddCanvasToActiveGameObject();
+            CompositionLayerEditorUtils.AddInteractableUIToActiveGameObject();
         }
 
         [MenuItem("GameObject/XR/Composition Layers/Quad Layer", false, 10)]
@@ -35,7 +35,7 @@ namespace Unity.XR.CompositionLayers.Layers.Editor
         static void CreateCylinderLayerUIPanel()
         {
             CompositionLayerEditorUtils.CreateLayerGameObjectMenuItem(typeof(CylinderLayerData));
-            CompositionLayerEditorUtils.AddCanvasToActiveGameObject();
+            CompositionLayerEditorUtils.AddInteractableUIToActiveGameObject();
         }
 
         [MenuItem("GameObject/XR/Composition Layers/Cylinder Layer", false, 11)]

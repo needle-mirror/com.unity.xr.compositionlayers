@@ -233,17 +233,15 @@ namespace Unity.XR.CompositionLayers.Extensions.Editor
             var renderTexture = new RenderTexture(renderTextureDesc);
             renderTexture.Create();
 
-#pragma warning disable CS0618
-            var blitParams = new ImageFilters.BlitParams(tempTexture);
+            var blitParams = new ImageBlitter.BlitParams(tempTexture);
 
-            var targetParams = new ImageFilters.TargetParams(renderTexture);
+            var targetParams = new ImageBlitter.TargetParams(renderTexture);
             targetParams.hdrParams.hdrEncoded = true;
             targetParams.hdrParams.colorGamut = colorGamut;
             targetParams.hdrParams.nitsForPaperWhite = nitsForPaperWhite;
             targetParams.hdrParams.maxDisplayNits = maxDisplayNits;
 
-            ImageFilters.Blit(blitParams, targetParams);
-#pragma warning restore CS0618
+            ImageBlitter.Blit(blitParams, targetParams);
 
             Texture2D.DestroyImmediate(tempTexture);
 

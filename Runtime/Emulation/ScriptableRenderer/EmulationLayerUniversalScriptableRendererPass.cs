@@ -38,7 +38,7 @@ namespace Unity.XR.CompositionLayers.Emulation
             var layerDataList = EmulationLayerScriptableRendererManager.GetEmulatedLayerDataList(IsOverlay(data.renderPassEvent));
             foreach (var layerData in layerDataList)
             {
-                if (IsSupported(layerData, camera))
+                if (layerData.IsSupported(camera))
                     layerData.AddToCommandBuffer(rgContext.cmd, commandArgs);
             }
         }
@@ -68,9 +68,6 @@ namespace Unity.XR.CompositionLayers.Emulation
 
         static bool IsOverlay(RenderPassEvent renderPassEvent) => renderPassEvent == OverlayRenderPassEvent;
 
-        static bool IsSupported(EmulatedLayerData layerData, Camera camera) => EmulatedLayerProvider.IsSupported(camera) && layerData.IsSupported(camera);
-
-
         internal static void RegisterScriptableRendererPass()
         {
             if (!s_InjectPassRegistered)
@@ -91,14 +88,41 @@ namespace Unity.XR.CompositionLayers.Emulation
 
         static void InjectPass(ScriptableRenderContext renderContext, Camera currCamera)
         {
-            var data = currCamera.GetUniversalAdditionalCameraData();
-            if (data != null && data.scriptableRenderer != null)
+            if (!EmulatedLayerProvider.IsSupported(currCamera))
             {
-#pragma warning disable CS0618
-                data.scriptableRenderer.EnqueuePass(UnderlayPass);
-                data.scriptableRenderer.EnqueuePass(OverlayPass);
-#pragma warning restore CS0618
+                return;
             }
+
+            var data = currCamera.GetUniversalAdditionalCameraData();
+            if (data == null || data.scriptableRenderer == null)
+            {
+                return;
+            }
+
+#pragma warning disable CS0618
+            if (HasSupportedLayer(false, currCamera))
+            {
+                data.scriptableRenderer.EnqueuePass(UnderlayPass);
+            }
+
+            if (HasSupportedLayer(true, currCamera))
+            {
+                data.scriptableRenderer.EnqueuePass(OverlayPass);
+            }
+#pragma warning restore CS0618
+        }
+
+        static bool HasSupportedLayer(bool isOverlay, Camera camera)
+        {
+            foreach (var layerData in EmulationLayerScriptableRendererManager.GetEmulatedLayerDataList(isOverlay))
+            {
+                if (layerData.IsSupported(camera))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         static EmulationLayerUniversalScriptableRendererPass UnderlayPass

@@ -20,11 +20,13 @@ namespace Unity.XR.CompositionLayers.UIInteraction
         public MeshCollider MeshCollider { get => m_MeshCollider; }
         MeshCollider m_MeshCollider;
 
+#if UNITY_MODULES_UI
         /// <summary>
         /// Reference to the Canvas this element is attached to
         /// </summary>
         public Canvas Canvas { get => m_Canvas; }
         Canvas m_Canvas;
+#endif
         RectTransform m_CanvasRectTransform;
 
         /// <summary>
@@ -38,8 +40,10 @@ namespace Unity.XR.CompositionLayers.UIInteraction
         {
             m_CompositionLayer = GetComponentInParent<CompositionLayer>();
             m_MeshCollider = GetComponentInParent<MeshCollider>();
+#if UNITY_MODULES_UI
             m_Canvas = GetComponentInParent<Canvas>();
             m_CanvasRectTransform = m_Canvas?.GetComponent<RectTransform>();
+#endif
 
             m_RectTransform = GetComponent<RectTransform>();
         }
@@ -50,11 +54,13 @@ namespace Unity.XR.CompositionLayers.UIInteraction
         /// <returns>The bounds of the type</returns>
         public Bounds GetBounds()
         {
-            Bounds bounds = new Bounds();
-
+#if UNITY_MODULES_UI
             if (m_Canvas)
-                bounds = GetCanvasBounds();
-            else if (MeshCollider)
+                return GetCanvasBounds();
+
+#endif
+            Bounds bounds = new Bounds();
+            if (MeshCollider)
                 bounds = MeshCollider.bounds;
 
             return bounds;

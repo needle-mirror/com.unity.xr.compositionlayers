@@ -8,7 +8,8 @@ namespace Unity.XR.CompositionLayers.Rendering
         /// <summary>
         /// Obsolete. Use <see cref="AlphaBlendMode"/> instead.
         /// </summary>
-        [Obsolete("AlphaMode is obsolete as of Composition Layers 7.0.0-pre.1. Use AlphaBlendMode instead. The field will be removed in a future release.")]
+        [Obsolete("AlphaMode is no longer supported as of Composition Layers 7.0.0-pre.2. Use AlphaBlendMode instead.", true)]
+        [NonSerialized]
         public ImageFilters.AlphaMode AlphaMode = ImageFilters.AlphaMode.Opaque;
     }
 }

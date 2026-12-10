@@ -8,7 +8,7 @@ namespace Unity.XR.CompositionLayers.Services
         /// <summary>
         /// Obsolete. Use <see cref="MainCameraCache"/> instead.
         /// </summary>
-        [Obsolete("mainCameraCache is obsolete as of Composition Layers 7.0.0-pre.1. Use MainCameraCache instead. It will be removed in a future release. (UnityUpgradable) -> MainCameraCache")]
+        [Obsolete("mainCameraCache is no longer supported as of Composition Layers 7.0.0-pre.2. Use MainCameraCache instead. (UnityUpgradable) -> MainCameraCache", true)]
         public static Camera mainCameraCache => MainCameraCache;
     }
 }

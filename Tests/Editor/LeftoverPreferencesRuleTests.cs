@@ -9,7 +9,6 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
 // The validation types are obsolete, and these tests cover them.
-#pragma warning disable CS0618
 
 namespace Unity.XR.CompositionLayers.Tests.Editor
 {
@@ -149,10 +148,10 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
             return path;
         }
 
-        static CompositionLayerBuildValidationRule FindRegisteredRule(BuildTargetGroup buildTargetGroup, string message)
+        static CompositionLayerValidationRule FindRegisteredRule(BuildTargetGroup buildTargetGroup, string message)
         {
-            var issues = new List<CompositionLayerBuildValidationRule>();
-            CompositionLayerProjectValidation.GetAllValidationIssues(issues, buildTargetGroup);
+            var issues = new List<CompositionLayerValidationRule>();
+            CompositionLayerValidationRules.GetAllValidationIssues(issues, buildTargetGroup);
             foreach (var issue in issues)
             {
                 if (issue.Message == message)

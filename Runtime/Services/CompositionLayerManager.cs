@@ -456,14 +456,11 @@ namespace Unity.XR.CompositionLayers.Services
 
         void ClearStateBeforeRescan()
         {
-            // Known layers that are gone or have lost their LayerData are reported as removed.
-            foreach (var knownLayer in m_KnownLayers)
+            // Every known layer is registered again under a new id, so all of the old ids are reported as removed.
+            foreach (var layerInfo in m_KnownLayers.Values)
             {
-                if (knownLayer.Key != null && knownLayer.Key.LayerData != null)
-                    continue;
-
-                m_RemovedLayers.Add(knownLayer.Value.Id);
-                m_ProjectionRigOffsetSynchronizer?.RemoveProjectionRig(knownLayer.Value.Id);
+                m_RemovedLayers.Add(layerInfo.Id);
+                m_ProjectionRigOffsetSynchronizer?.RemoveProjectionRig(layerInfo.Id);
             }
 
             // Queued removals and layers without LayerData are kept, unlike in ClearAllState.
@@ -895,6 +892,30 @@ namespace Unity.XR.CompositionLayers.Services
             s_AwakeMarker.End();
         }
 
+#if UNITY_EDITOR
+        // Undo can destroy a layer after a re-scan, and nothing else reports it then.
+        void RemoveDestroyedKnownLayers()
+        {
+            List<CompositionLayer> destroyedLayers = null;
+            foreach (var layer in m_KnownLayers.Keys)
+            {
+                if (layer != null)
+                    continue;
+
+                destroyedLayers ??= new List<CompositionLayer>();
+                destroyedLayers.Add(layer);
+            }
+
+            if (destroyedLayers == null)
+                return;
+
+            foreach (var layer in destroyedLayers)
+            {
+                CompositionLayerDestroyed(layer);
+            }
+        }
+#endif
+
         internal void Update()
         {
             s_UpdateMarker.Begin();
@@ -908,6 +929,20 @@ namespace Unity.XR.CompositionLayers.Services
 #endif
                 OccupiedLayersDirty = false;
             }
+
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+            {
+                RemoveDestroyedKnownLayers();
+
+                // Removing the last layer stops the manager.
+                if (s_Instance != this)
+                {
+                    s_UpdateMarker.End();
+                    return;
+                }
+            }
+#endif
 
             WarnLayersWithoutData();
             UpdateProviders(m_CreatedLayers, m_RemovedLayers, m_ModifiedLayers, m_ActiveLayers);
@@ -1067,6 +1102,11 @@ namespace Unity.XR.CompositionLayers.Services
                 if (m_ActiveLayers.Count == 1)
                 {
                     var lastLayer = m_ActiveLayers[0].Layer;
+
+                    // Undo can destroy several layers at once, and this runs before the rest are removed.
+                    if (lastLayer == null)
+                        return true;
+
                     return lastLayer.LayerData is DefaultLayerData && (lastLayer.gameObject.hideFlags & DefaultLayerData.DefaultLayerHideFlags) != 0;
                 }
                 return false;

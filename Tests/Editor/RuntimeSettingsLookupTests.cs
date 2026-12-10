@@ -65,7 +65,7 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
             var serialized = new SerializedObject(settings);
             Assert.IsFalse(serialized.FindProperty("m_EnableSplashScreen").boolValue);
             Assert.IsFalse(serialized.FindProperty("m_EmulationInStandalone").boolValue);
-            Assert.AreEqual(3f, serialized.FindProperty("m_SplashDuration").floatValue);
+            Assert.AreEqual(3f, serialized.FindProperty(k_FirstLogoDurationPath).floatValue);
             CollectionAssert.IsEmpty(GetFilesInTestFolder());
         }
 

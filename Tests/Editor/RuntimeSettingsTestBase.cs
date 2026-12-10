@@ -18,6 +18,7 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
     abstract class RuntimeSettingsTestBase
     {
         protected const string k_TestFolder = "Assets/RuntimeSettingsTests";
+        protected const string k_FirstLogoDurationPath = "m_SplashLogos.Array.data[0].m_Duration";
         const string k_SettingsTypeFilter = "t:" + nameof(CompositionLayersRuntimeSettings);
 
         static readonly string[] k_ProjectSearchFolders = { "Assets" };
@@ -145,14 +146,14 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
         protected static void SetSplashDuration(CompositionLayersRuntimeSettings settings, float duration)
         {
             var serialized = new SerializedObject(settings);
-            serialized.FindProperty("m_SplashDuration").floatValue = duration;
+            serialized.FindProperty(k_FirstLogoDurationPath).floatValue = duration;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssetIfDirty(settings);
         }
 
         protected static float GetSplashDuration(CompositionLayersRuntimeSettings settings)
         {
-            return new SerializedObject(settings).FindProperty("m_SplashDuration").floatValue;
+            return new SerializedObject(settings).FindProperty(k_FirstLogoDurationPath).floatValue;
         }
 
         protected static string[] GetFilesInTestFolder()

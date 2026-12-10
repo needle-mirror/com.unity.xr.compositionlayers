@@ -12,6 +12,7 @@ namespace Unity.XR.CompositionLayers.UIInteraction
         // Prefix to add before the created layer
         internal const string CanvasLayerTagPrefix = "Canvas_";
 
+#if UNITY_XR_INTERACTION_TOOLKIT_3_6_1_OR_NEWER
         /// <summary>
         /// Creates a layer for supplied Canvas
         /// </summary>
@@ -68,5 +69,6 @@ namespace Unity.XR.CompositionLayers.UIInteraction
             foreach (Transform t in gameObj.transform)
                 ChangeLayerOfAllChildren(t.gameObject, layerBit);
         }
+#endif
     }
 }

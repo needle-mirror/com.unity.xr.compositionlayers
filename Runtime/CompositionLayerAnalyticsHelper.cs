@@ -76,7 +76,7 @@ namespace Unity.XR.CompositionLayers
                 s_TotalLayerTypesUsage += layerTypeUsage;
             }
 
-            s_IsEnabledSplashScreen = RuntimeSettingsLookup.Current.EnableSplashScreen;
+            s_IsEnabledSplashScreen = RuntimeSettingsLookup.Current.IsSplashScreenEnabled;
         }
 
         /// <summary>

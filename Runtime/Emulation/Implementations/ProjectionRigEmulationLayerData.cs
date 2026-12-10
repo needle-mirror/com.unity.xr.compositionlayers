@@ -30,6 +30,7 @@ namespace Unity.XR.CompositionLayers.Emulation.Implementations
         bool m_MissingCamerasReported;
 
         int m_CachedLayerId;
+        bool m_HasCachedLayerId;
         bool m_EyeProjectionsApplied;
         bool m_EyeProjectionsAvailable;
 
@@ -41,6 +42,14 @@ namespace Unity.XR.CompositionLayers.Emulation.Implementations
         protected internal override void UpdateEmulatedLayerData()
         {
             base.UpdateEmulatedLayerData();
+
+            // Cached apart from the eye textures, so Dispose finds this layer's Scene view rigs even without a main
+            // camera. Cached once, since a re-scan gives the layer a new id before this instance is disposed.
+            if (!m_HasCachedLayerId && CompositionLayerManager.TryGetLayerId(CompositionLayer, out var layerId))
+            {
+                m_CachedLayerId = layerId;
+                m_HasCachedLayerId = true;
+            }
 
             if (MainCamera == null)
                 return;
@@ -152,7 +161,7 @@ namespace Unity.XR.CompositionLayers.Emulation.Implementations
         private void CreateAndSetRenderTexture(int width, int height, int depth)
         {
             var layer = CompositionLayer;
-            if (!CompositionLayerManager.TryGetLayerId(layer, out m_CachedLayerId))
+            if (!m_HasCachedLayerId)
             {
                 Debug.LogError("Failed to get layer id for projection rig emulation.");
                 return;
@@ -248,7 +257,8 @@ namespace Unity.XR.CompositionLayers.Emulation.Implementations
             RenderPipelineManager.endCameraRendering -= OnEndCameraRendering;
             ReleaseEyeTextures();
 #if UNITY_EDITOR
-            SceneEmulatedProjectionRig.DestroyAllEmulatedRigsForLayerId(m_CachedLayerId);
+            if (m_HasCachedLayerId)
+                SceneEmulatedProjectionRig.DestroyAllEmulatedRigsForLayerId(m_CachedLayerId);
 #endif
             base.Dispose();
         }

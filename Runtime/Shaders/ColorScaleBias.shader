@@ -34,8 +34,6 @@ Shader "Hidden/XRCompositionLayers/ColorScaleBias"
             "IgnoreProjector" = "True"
         }
         LOD 100 // Level of Detail for shader
-        Lighting Off
-        Fog { Mode Off }
         ZWrite Off // Depth writing disabled for overlay effects
         Cull Off // Render both sides
         ZTest Always // Draw over existing content

@@ -5,13 +5,13 @@
 using UnityEngine;
 using UnityEngine.XR;
 using UnityEngine.Rendering;
+using UnityEngine.Serialization;
 using Unity.XR.CompositionLayers.Rendering.Internals;
 using Unity.XR.CompositionLayers.Services;
 using System.Collections;
 
 namespace Unity.XR.CompositionLayers.Rendering
 {
-#pragma warning disable CS0618
     /// <summary>
     /// XR mirror view rendering on XR Composition Layers.
     /// This component works on URP. HDRP support is deprecated and will be removed in a future release.
@@ -22,6 +22,10 @@ namespace Unity.XR.CompositionLayers.Rendering
     [DefaultExecutionOrder(32000)]
     public partial class MirrorViewRenderer : MonoBehaviour
     {
+        [SerializeField]
+        [FormerlySerializedAs("AlphaMode")]
+        ImageFilters.AlphaMode m_AlphaBlendMode = ImageFilters.AlphaMode.Opaque;
+
         /// <summary>
         /// How the mirror view blends with the back buffer. <see cref="ImageFilters.AlphaMode.Opaque"/> works in most cases.
         /// <see cref="ImageFilters.AlphaMode.Alpha"/> or <see cref="ImageFilters.AlphaMode.Premultiply"/> are used for overlay
@@ -29,8 +33,8 @@ namespace Unity.XR.CompositionLayers.Rendering
         /// </summary>
         public ImageFilters.AlphaMode AlphaBlendMode
         {
-            get => AlphaMode;
-            set => AlphaMode = value;
+            get => m_AlphaBlendMode;
+            set => m_AlphaBlendMode = value;
         }
 
         Camera m_Camera;
@@ -39,7 +43,7 @@ namespace Unity.XR.CompositionLayers.Rendering
         XRDisplaySubsystem m_DisplaySubsystem;
         int m_MirrorBlitMode;
 
-        ImageFilters.RenderPipeline m_RenderPipeline = ImageFilters.RenderPipeline.Universal;
+        ImageBlitter.RenderPipeline m_RenderPipeline = ImageBlitter.RenderPipeline.Universal;
         bool m_WarnedUnsupportedRenderPipeline;
 
         void Start()
@@ -124,7 +128,7 @@ namespace Unity.XR.CompositionLayers.Rendering
                             universalAdditionalCameraData.allowXRRendering = false;
                             if (RenderPipelineUtility.IsUniversalRenderPipeline())
                             {
-                                m_RenderPipeline = ImageFilters.RenderPipeline.Universal;
+                                m_RenderPipeline = ImageBlitter.RenderPipeline.Universal;
                             }
                         }
 #endif
@@ -133,9 +137,11 @@ namespace Unity.XR.CompositionLayers.Rendering
                         if (hdAdditionalCameraData != null)
                         {
                             hdAdditionalCameraData.xrRendering = false;
+#pragma warning disable CS0618 // High Definition Render Pipeline support is obsolete.
                             if (RenderPipelineUtility.IsHDRenderPipeline())
+#pragma warning restore CS0618
                             {
-                                m_RenderPipeline = ImageFilters.RenderPipeline.HighDefinition;
+                                m_RenderPipeline = ImageBlitter.RenderPipeline.HighDefinition;
 #if UNITY_EDITOR
                                 Debug.LogWarning("High Definition Render Pipeline support for layer emulation and the Mirror View Renderer is obsolete as of Composition Layers 7.0.0-pre.1 and will be removed in a future release. Use the Universal Render Pipeline.");
 #endif
@@ -234,7 +240,7 @@ namespace Unity.XR.CompositionLayers.Rendering
         {
             if (camera == m_Camera)
             {
-                if (m_RenderPipeline == ImageFilters.RenderPipeline.Universal)
+                if (m_RenderPipeline == ImageBlitter.RenderPipeline.Universal)
                     Graphics.ExecuteCommandBuffer(m_CommandBuffer);
                 else
                     context.ExecuteCommandBuffer(m_CommandBuffer);
@@ -271,7 +277,7 @@ namespace Unity.XR.CompositionLayers.Rendering
 
             m_CommandBuffer.Clear();
 
-            var mirrorViewParams = new ImageFilters.MirrorViewParams();
+            var mirrorViewParams = new ImageBlitter.MirrorViewParams();
             mirrorViewParams.displaySubsystem = m_DisplaySubsystem;
             mirrorViewParams.mainCamera = CompositionLayerUtils.GetStereoMainCamera();
             mirrorViewParams.mirrorViewCamera = m_Camera;
@@ -279,8 +285,7 @@ namespace Unity.XR.CompositionLayers.Rendering
             mirrorViewParams.alphaMode = AlphaBlendMode;
             mirrorViewParams.renderPipeline = m_RenderPipeline;
 
-            ImageFilters.BlitMirrorView(m_CommandBuffer, mirrorViewParams);
+            ImageBlitter.BlitMirrorView(m_CommandBuffer, mirrorViewParams);
         }
     }
-#pragma warning restore CS0618
 }

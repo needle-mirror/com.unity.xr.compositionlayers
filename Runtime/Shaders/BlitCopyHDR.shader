@@ -35,8 +35,6 @@ Shader "Unlit/XRCompositionLayers/BlitCopyHDR"
             "RenderPipeline" = "HDRenderPipeline"
             "UniversalMaterialType" = "SimpleLit"
         }
-        Lighting Off
-        Fog { Mode Off }
         Blend[_SrcBlend][_DstBlend],[_AlphaSrcBlend][_AlphaDstBlend]
         ZTest Always
         ZWrite Off
@@ -74,8 +72,6 @@ Shader "Unlit/XRCompositionLayers/BlitCopyHDR"
             "RenderPipeline" = "UniversalPipeline"
             "UniversalMaterialType" = "SimpleLit"
         }
-        Lighting Off
-        Fog { Mode Off }
         Blend[_SrcBlend][_DstBlend],[_AlphaSrcBlend][_AlphaDstBlend]
         ZTest Always
         Cull Off

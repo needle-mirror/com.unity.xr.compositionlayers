@@ -1,5 +1,6 @@
 using System;
 using Unity.XR.CompositionLayers.Layers;
+using Unity.XR.CoreUtils.Collections;
 using UnityEngine;
 
 namespace Unity.XR.CompositionLayers
@@ -8,8 +9,13 @@ namespace Unity.XR.CompositionLayers
     /// Project-wide Composition Layers settings, edited in Project Settings > XR Plug-in Management >
     /// Composition Layers.
     /// </summary>
-    public class CompositionLayersRuntimeSettings : ScriptableObject
+    public partial class CompositionLayersRuntimeSettings : ScriptableObject
     {
+        internal const float k_InitialLogoDuration = 3.0f;
+        internal const float k_InitialLogoFadeInDuration = 2.0f;
+        internal const float k_InitialLogoFadeOutDuration = 1.0f;
+        internal const float k_NoEarlierSplashDuration = -1.0f;
+
         [SerializeField, HideInInspector]
         Shader m_UberShader;
 
@@ -29,8 +35,30 @@ namespace Unity.XR.CompositionLayers
         bool m_EnableSplashScreen = false;
 
         [SerializeField]
-        [Tooltip("Image to display on the splash screen.")]
-        Texture m_SplashImage = null;
+        [Tooltip("Logos the splash screen shows, in order.")]
+        SplashLogo[] m_SplashLogos =
+        {
+            new SplashLogo(null, k_InitialLogoDuration, k_InitialLogoFadeInDuration, k_InitialLogoFadeOutDuration),
+        };
+
+        // The single splash image and timing an earlier version saved, used until the asset is converted. A new or
+        // converted asset has no image and -1 durations, while an asset saved by an earlier version has its values.
+        // The settings page edits them like the first logo's fields, so Min keeps an edit from reading as converted.
+        [SerializeField, HideInInspector]
+        [Tooltip("Image to display for this logo. If empty, the splash screen shows the Made with Unity logo.")]
+        Texture m_SplashImage;
+
+        [SerializeField, HideInInspector, Min(0.0f)]
+        [Tooltip("Time in seconds that this logo stays fully visible.")]
+        float m_SplashDuration = k_NoEarlierSplashDuration;
+
+        [SerializeField, HideInInspector, Min(0.0f)]
+        [Tooltip("Time in seconds that this logo takes to fade in.")]
+        float m_FadeInDuration = k_NoEarlierSplashDuration;
+
+        [SerializeField, HideInInspector, Min(0.0f)]
+        [Tooltip("Time in seconds that this logo takes to fade out.")]
+        float m_FadeOutDuration = k_NoEarlierSplashDuration;
 
         [SerializeField]
         [Tooltip("Background type of the splash screen.")]
@@ -39,18 +67,6 @@ namespace Unity.XR.CompositionLayers
         [SerializeField]
         [Tooltip("Background color of the splash screen.")]
         Color m_BackgroundColor = new Color(0.1372549f, 0.1215686f, 0.1254902f, 1.0f);
-
-        [SerializeField]
-        [Tooltip("Duration of the splash screen.")]
-        float m_SplashDuration = 3f;
-
-        [SerializeField, Min(0.0f)]
-        [Tooltip("Duration of the fade in.")]
-        float m_FadeInDuration = 2.0f;
-
-        [SerializeField, Min(0.0f)]
-        [Tooltip("Duration of the fade out.")]
-        float m_FadeOutDuration = 1.0f;
 
         [SerializeField, Min(0.0f)]
         [Tooltip("Speed at which the layer lerps to the follow position.")]
@@ -107,99 +123,43 @@ namespace Unity.XR.CompositionLayers
         }
 
         /// <summary>
-        /// The project's settings, or the defaults when the project has no settings asset. Never creates an asset.
+        /// One logo in the splash screen, with its texture and timing.
         /// </summary>
-        [Obsolete("Instance is obsolete as of Composition Layers 7.0.0-pre.1 and will be removed in a future " +
-            "release. Reference the settings asset from a serialized field instead.")]
-        public static CompositionLayersRuntimeSettings Instance => RuntimeSettingsLookup.Current;
-
-        /// <summary>
-        /// Returns true if the Splash Screen is enabled and the Background Type is set to Passthrough.
-        /// </summary>
-        public static bool PassthroughSplashScreenEnabled
+        [Serializable]
+        internal struct SplashLogo
         {
-            get
+            [SerializeField]
+            [Tooltip("Image to display for this logo. If empty, the splash screen shows the Made with Unity logo.")]
+            Texture m_Texture;
+
+            [SerializeField, Min(0.0f)]
+            [Tooltip("Time in seconds that this logo stays fully visible.")]
+            float m_Duration;
+
+            [SerializeField, Min(0.0f)]
+            [Tooltip("Time in seconds that this logo takes to fade in.")]
+            float m_FadeInDuration;
+
+            [SerializeField, Min(0.0f)]
+            [Tooltip("Time in seconds that this logo takes to fade out.")]
+            float m_FadeOutDuration;
+
+            internal SplashLogo(Texture texture, float duration, float fadeInDuration, float fadeOutDuration)
             {
-                var settings = RuntimeSettingsLookup.Current;
-                return settings.EnableSplashScreen && settings.BackgroundType == SplashBackgroundType.Passthrough;
+                m_Texture = texture;
+                m_Duration = Mathf.Max(0.0f, duration);
+                m_FadeInDuration = Mathf.Max(0.0f, fadeInDuration);
+                m_FadeOutDuration = Mathf.Max(0.0f, fadeOutDuration);
             }
+
+            internal Texture Texture => m_Texture;
+
+            internal float Duration => m_Duration;
+
+            internal float FadeInDuration => m_FadeInDuration;
+
+            internal float FadeOutDuration => m_FadeOutDuration;
         }
-
-        /// <summary>
-        /// Deprecated in XR Composition Layers 7.0.0-pre.1. Whether standalone players without an XR display draw
-        /// composition layers through emulation. Has no effect when an XR display is running. For more information,
-        /// refer to [Upgrade to Composition Layers 7.0](xref:xr-layers-upgrade-guide-7.0#emulation-in-standalone).
-        /// </summary>
-        [Obsolete("EmulationInStandalone is deprecated in XR Composition Layers 7.0.0-pre.1 and will be removed in a " +
-            "future release. It only applies to standalone players without an XR display. To hide layers in those " +
-            "builds, disable them instead.")]
-        public bool EmulationInStandalone => m_EmulationInStandalone;
-
-        /// <summary>
-        /// Gets a value indicating whether the splash screen is enabled.
-        /// </summary>
-        public bool EnableSplashScreen => m_EnableSplashScreen;
-
-        /// <summary>
-        /// Gets the image to display on the splash screen.
-        /// </summary>
-        public Texture SplashImage => m_SplashImage;
-
-        /// <summary>
-        /// Gets the background type of the splash screen.
-        /// Solid color will use the background color, passthrough will show the passthrough layer.
-        /// </summary>
-        public SplashBackgroundType BackgroundType => m_BackgroundType;
-
-        /// <summary>
-        /// Gets the background color of the splash screen.
-        /// </summary>
-        public Color BackgroundColor => m_BackgroundColor;
-
-        /// <summary>
-        /// Gets the duration of the splash screen.
-        /// </summary>
-        public float SplashDuration => m_SplashDuration;
-
-        /// <summary>
-        /// Gets the duration of the fade-in effect.
-        /// </summary>
-        public float FadeInDuration => m_FadeInDuration;
-
-        /// <summary>
-        /// Gets the duration of the fade-out effect.
-        /// </summary>
-        public float FadeOutDuration => m_FadeOutDuration;
-
-        /// <summary>
-        /// Gets the speed at which the layer moves towards the follow position.
-        /// </summary>
-        public float FollowSpeed => m_FollowSpeed;
-
-        /// <summary>
-        /// Gets the distance from the camera to the splash screen.
-        /// </summary>
-        public float FollowDistance => m_FollowDistance;
-
-        /// <summary>
-        /// Gets a value indicating whether the splash screen is locked to the horizon.
-        /// </summary>
-        public bool LockToHorizon => m_LockToHorizon;
-
-        /// <summary>
-        /// Gets the type of layer used for the splash screen.
-        /// </summary>
-        public Layer LayerType => m_LayerType;
-
-        /// <summary>
-        /// Gets the data for the quad layer.
-        /// </summary>
-        public QuadLayerData QuadLayerData => m_QuadLayerData;
-
-        /// <summary>
-        /// Gets the data for the cylinder layer.
-        /// </summary>
-        public CylinderLayerData CylinderLayerData => m_CylinderLayerData;
 
         /// <summary>
         /// The Uber shader, which draws emulated layers. Assigned by setup.
@@ -229,6 +189,66 @@ namespace Unity.XR.CompositionLayers
         }
 
         internal bool IsEmulationInStandaloneEnabled => m_EmulationInStandalone;
+
+        internal bool IsSplashScreenEnabled => m_EnableSplashScreen;
+
+        /// <summary>
+        /// The logos the splash screen plays. While <see cref="HasEarlierSplashSettings"/> is true, that's only
+        /// <see cref="EarlierSplashLogo"/>, since the saved list isn't editable until the asset is converted.
+        /// </summary>
+        internal ReadOnlyListSpan<SplashLogo> SplashLogos =>
+            HasEarlierSplashSettings ? new(new[] { EarlierSplashLogo }) : new(m_SplashLogos);
+
+        /// <summary>
+        /// Whether the asset still has the splash image and timing an earlier version saved. Any saved duration is 0
+        /// or more, so an asset saved before a duration field existed still counts when it has an image.
+        /// </summary>
+        internal bool HasEarlierSplashSettings => m_SplashImage != null
+            || m_SplashDuration >= 0.0f
+            || m_FadeInDuration >= 0.0f
+            || m_FadeOutDuration >= 0.0f;
+
+        /// <summary>
+        /// The logo an earlier version's settings describe. A duration that version didn't save gets its default.
+        /// </summary>
+        internal SplashLogo EarlierSplashLogo => new(
+            m_SplashImage,
+            GetEarlierDuration(m_SplashDuration, k_InitialLogoDuration),
+            GetEarlierDuration(m_FadeInDuration, k_InitialLogoFadeInDuration),
+            GetEarlierDuration(m_FadeOutDuration, k_InitialLogoFadeOutDuration));
+
+        internal Texture SplashScreenImage => ActiveSplashLogo.Texture;
+
+        internal SplashBackgroundType SplashScreenBackgroundType => m_BackgroundType;
+
+        internal Color SplashScreenBackgroundColor => m_BackgroundColor;
+
+        internal float SplashScreenDuration => ActiveSplashLogo.Duration;
+
+        internal float SplashScreenFadeInDuration => ActiveSplashLogo.FadeInDuration;
+
+        internal float SplashScreenFadeOutDuration => ActiveSplashLogo.FadeOutDuration;
+
+        SplashLogo ActiveSplashLogo => HasEarlierSplashSettings ? EarlierSplashLogo : FirstSplashLogo;
+
+        SplashLogo FirstSplashLogo => m_SplashLogos.Length > 0 ? m_SplashLogos[0] : default;
+
+        internal float SplashScreenFollowSpeed => m_FollowSpeed;
+
+        internal float SplashScreenFollowDistance => m_FollowDistance;
+
+        internal bool IsSplashScreenLockedToHorizon => m_LockToHorizon;
+
+        internal Layer SplashScreenLayerType => m_LayerType;
+
+        internal QuadLayerData SplashScreenQuadLayerData => m_QuadLayerData;
+
+        internal CylinderLayerData SplashScreenCylinderLayerData => m_CylinderLayerData;
+
+        static float GetEarlierDuration(float savedDuration, float earlierDefault)
+        {
+            return savedDuration >= 0.0f ? savedDuration : earlierDefault;
+        }
 
 #if !UNITY_EDITOR
         // The player only loads the asset that the build added to Preloaded Assets.

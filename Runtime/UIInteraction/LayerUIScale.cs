@@ -11,14 +11,22 @@ namespace Unity.XR.CompositionLayers.UIInteraction
     [ExecuteInEditMode]
     public partial class LayerUIScale : MonoBehaviour
     {
-#pragma warning disable CS0618
+        const float k_UnmeasuredCanvasValue = -1;
+
+        TexturesExtension m_TexturesExtension;
+        RectTransform m_CanvasRect;
+        float m_CanvasSizeX = k_UnmeasuredCanvasValue;
+        float m_CanvasSizeY = k_UnmeasuredCanvasValue;
+        float m_CanvasScaleX = k_UnmeasuredCanvasValue;
+        float m_CanvasScaleY = k_UnmeasuredCanvasValue;
+
         /// <summary>
         /// Reference to TexturesExtension for cropping and stretching
         /// </summary>
         protected TexturesExtension TexturesExtension
         {
-            get => texturesExtension;
-            set => texturesExtension = value;
+            get => m_TexturesExtension;
+            set => m_TexturesExtension = value;
         }
 
         /// <summary>
@@ -26,8 +34,8 @@ namespace Unity.XR.CompositionLayers.UIInteraction
         /// </summary>
         protected RectTransform CanvasRect
         {
-            get => canvasRect;
-            set => canvasRect = value;
+            get => m_CanvasRect;
+            set => m_CanvasRect = value;
         }
 
         /// <summary>
@@ -35,8 +43,8 @@ namespace Unity.XR.CompositionLayers.UIInteraction
         /// </summary>
         protected float CanvasSizeX
         {
-            get => canvasSizeX;
-            set => canvasSizeX = value;
+            get => m_CanvasSizeX;
+            set => m_CanvasSizeX = value;
         }
 
         /// <summary>
@@ -44,8 +52,8 @@ namespace Unity.XR.CompositionLayers.UIInteraction
         /// </summary>
         protected float CanvasSizeY
         {
-            get => canvasSizeY;
-            set => canvasSizeY = value;
+            get => m_CanvasSizeY;
+            set => m_CanvasSizeY = value;
         }
 
         /// <summary>
@@ -53,8 +61,8 @@ namespace Unity.XR.CompositionLayers.UIInteraction
         /// </summary>
         protected float CanvasScaleX
         {
-            get => canvasScaleX;
-            set => canvasScaleX = value;
+            get => m_CanvasScaleX;
+            set => m_CanvasScaleX = value;
         }
 
         /// <summary>
@@ -62,10 +70,9 @@ namespace Unity.XR.CompositionLayers.UIInteraction
         /// </summary>
         protected float CanvasScaleY
         {
-            get => canvasScaleY;
-            set => canvasScaleY = value;
+            get => m_CanvasScaleY;
+            set => m_CanvasScaleY = value;
         }
-#pragma warning restore CS0618
 
         /// <summary>
         /// Scalar of height for transform recalculations

@@ -7,7 +7,9 @@
         "UnityEditor.TestRunner",
         "Unity.XR.CompositionLayers.Editor",
         "Unity.XR.CompositionLayers.UIInteraction",
-        "Unity.XR.Interaction.Toolkit"
+        "Unity.XR.Interaction.Toolkit",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -21,6 +23,11 @@
         "UNITY_INCLUDE_TESTS"
     ],
     "versionDefines": [
+        {
+            "name": "com.unity.render-pipelines.universal",
+            "expression": "0.0",
+            "define": "UNITY_RENDER_PIPELINES_UNIVERSAL"
+        },
         {
             "name": "com.unity.xr.interaction.toolkit",
             "expression": "3.6.1",

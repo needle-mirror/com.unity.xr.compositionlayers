@@ -7,7 +7,7 @@ namespace Unity.XR.CompositionLayers.Layers
         /// <summary>
         /// Obsolete. Use <see cref="SuggestedExtensionTypes"/> instead.
         /// </summary>
-        [Obsolete("SuggestedExtenstionTypes is obsolete as of Composition Layers 7.0.0-pre.1. Use SuggestedExtensionTypes instead. The field will be removed in a future release.")]
+        [Obsolete("SuggestedExtenstionTypes is no longer supported as of Composition Layers 7.0.0-pre.2. Use SuggestedExtensionTypes instead.", true)]
         public Type[] SuggestedExtenstionTypes = Type.EmptyTypes;
     }
 }

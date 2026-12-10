@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Unity.XR.CompositionLayers.Editor;
 using UnityEditor;
 using UnityEditor.UIElements;
+using UnityEditor.XR.CompositionLayers.Editor.ProjectValidation;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
@@ -16,13 +17,18 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
 
         // Bindings poll for changes made outside the page, so give them several updates.
         const int k_ExternalChangeFrames = 30;
+        const int k_ConditionFrames = 600;
         const string k_EnableSplashScreenPath = "m_EnableSplashScreen";
         const string k_EmulationInStandalonePath = "m_EmulationInStandalone";
+        const string k_BackgroundTypePath = "m_BackgroundType";
+        const string k_SplashDurationPath = "m_SplashDuration";
         const string k_CreateCase = "create";
         const string k_MigrateCase = "migrate";
         const string k_SetUpCase = "set up";
         const string k_SplashFolder = k_TestFolder + "/Splash";
         const string k_OtherScenePath = k_TestFolder + "/Other.unity";
+        const float k_SavedDuration = 6.5f;
+        const float k_EditedDuration = 4.5f;
 
         EditorWindow m_Window;
         CompositionLayersSettingsProvider m_Provider;
@@ -102,6 +108,103 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
             Assert.IsTrue(AssetDatabase.AssetPathExists(splashScenePath));
         }
 
+        [UnityTest]
+        public IEnumerator Page_UnconvertedSplash_ConvertButtonConverts()
+        {
+            var settings = CreateSettingsAsset(Locations.DefaultAssetPath);
+            var serialized = new SerializedObject(settings);
+            serialized.FindProperty(k_EnableSplashScreenPath).boolValue = true;
+            serialized.FindProperty(k_SplashDurationPath).floatValue = k_SavedDuration;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            var root = OpenPage();
+            yield return WaitForBinding();
+
+            Assert.IsNotNull(root.Q<HelpBox>(SplashLogoConvertHelpBox.k_Name), "The page has no Convert help box.");
+            AssertShowsEarlierDuration(root);
+            ClickButton(root, SplashLogoConvertHelpBox.k_ButtonName);
+            yield return WaitForBinding();
+
+            Assert.AreEqual(k_SavedDuration, settings.SplashLogos[0].Duration);
+            Assert.IsNull(root.Q<HelpBox>(SplashLogoConvertHelpBox.k_Name));
+            AssertShowsFirstLogoDuration(root);
+        }
+
+        // Fix in Project Validation, Undo or a version control revert changes the asset while the page is open.
+        [UnityTest]
+        public IEnumerator Page_ConvertedOutsideThePage_UpdatesConvertHelpBox()
+        {
+            var settings = CreateSettingsAsset(Locations.DefaultAssetPath);
+            var serialized = new SerializedObject(settings);
+            serialized.FindProperty(k_EnableSplashScreenPath).boolValue = true;
+            serialized.FindProperty(k_SplashDurationPath).floatValue = k_SavedDuration;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            var root = OpenPage();
+            yield return WaitForBinding();
+
+            SplashLogoMigration.Convert(settings);
+            yield return WaitUntil(() => root.Q<HelpBox>(SplashLogoConvertHelpBox.k_Name) == null);
+
+            Assert.IsNull(root.Q<HelpBox>(SplashLogoConvertHelpBox.k_Name), "The Convert help box stayed.");
+            AssertShowsFirstLogoDuration(root);
+
+            yield return WaitForBinding();
+            serialized.Update();
+            serialized.FindProperty(k_SplashDurationPath).floatValue = k_SavedDuration;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            yield return WaitUntil(() => root.Q<HelpBox>(SplashLogoConvertHelpBox.k_Name) != null);
+
+            Assert.IsNotNull(root.Q<HelpBox>(SplashLogoConvertHelpBox.k_Name), "The Convert help box didn't return.");
+            AssertShowsEarlierDuration(root);
+        }
+
+        // Rebuilding the page would take the field away while the user types or drags the value.
+        [UnityTest]
+        public IEnumerator Page_EditingEarlierDuration_KeepsTheField()
+        {
+            var settings = CreateSettingsAsset(Locations.DefaultAssetPath);
+            var serialized = new SerializedObject(settings);
+            serialized.FindProperty(k_EnableSplashScreenPath).boolValue = true;
+            serialized.FindProperty(k_SplashDurationPath).floatValue = k_SavedDuration;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            var root = OpenPage();
+            yield return WaitForBinding();
+            var field = FindPropertyField(root, k_SplashDurationPath);
+
+            serialized.Update();
+            serialized.FindProperty(k_SplashDurationPath).floatValue = k_EditedDuration;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            yield return WaitUntil(() =>
+                FindPropertyField(root, k_SplashDurationPath)?.Q<FloatField>()?.value == k_EditedDuration);
+
+            Assert.AreEqual(k_EditedDuration, FindPropertyField(root, k_SplashDurationPath)?.Q<FloatField>()?.value,
+                "The page doesn't show the edited Splash Duration.");
+            Assert.AreSame(field, FindPropertyField(root, k_SplashDurationPath),
+                "Editing the duration rebuilt the page.");
+        }
+
+        [UnityTest]
+        public IEnumerator Page_PassthroughBackground_ShowsMetaHelpBoxOnlyWithMetaOpenXR()
+        {
+            var settings = CreateSettingsAsset(Locations.DefaultAssetPath);
+            var serialized = new SerializedObject(settings);
+            serialized.FindProperty(k_EnableSplashScreenPath).boolValue = true;
+            serialized.FindProperty(k_BackgroundTypePath).intValue =
+                (int)CompositionLayersRuntimeSettings.SplashBackgroundType.Passthrough;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            var root = OpenPage();
+            yield return WaitForBinding();
+
+            var helpBox = root.Q<HelpBox>(CompositionLayersSettingsProvider.k_MetaPassthroughHelpBoxName);
+#if XR_META_OPENXR
+            Assert.IsNotNull(helpBox, "The page has no Meta passthrough help box.");
+            Assert.AreEqual(DisplayStyle.Flex, helpBox.style.display.value);
+            Assert.AreEqual(CompositionLayersSettingsProvider.k_OpenDocumentationTooltip, helpBox.Q<Image>()?.tooltip,
+                "The Meta passthrough help box has no help icon.");
+#else
+            Assert.IsNull(helpBox, "The page shows the Meta passthrough help box without Meta OpenXR.");
+#endif
+        }
+
         // Undo or a version control revert changes the asset without the user toggling the page.
         [UnityTest]
         public IEnumerator Page_SplashChangedOutsideThePage_LeavesBuildScenes()
@@ -113,10 +216,7 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
             var serialized = new SerializedObject(settings);
             serialized.FindProperty(k_EnableSplashScreenPath).boolValue = true;
             serialized.ApplyModifiedPropertiesWithoutUndo();
-            for (var i = 0; i < k_ExternalChangeFrames; i++)
-            {
-                yield return null;
-            }
+            yield return WaitForExternalChange();
 
             CollectionAssert.AreEqual(new[] { k_OtherScenePath }, GetScenePaths(m_BuildScenes));
             Assert.IsFalse(AssetDatabase.IsValidFolder(k_SplashFolder));
@@ -158,6 +258,23 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
             }
         }
 
+        // Polled bindings notice an outside change after a time, not a frame count.
+        static IEnumerator WaitUntil(Func<bool> condition)
+        {
+            for (var i = 0; i < k_ConditionFrames && !condition(); i++)
+            {
+                yield return null;
+            }
+        }
+
+        static IEnumerator WaitForExternalChange()
+        {
+            for (var i = 0; i < k_ExternalChangeFrames; i++)
+            {
+                yield return null;
+            }
+        }
+
         static string[] GetScenePaths(EditorBuildSettingsScene[] scenes)
         {
             var paths = new string[scenes.Length];
@@ -167,6 +284,23 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
             }
 
             return paths;
+        }
+
+        // The splash screen plays the earlier duration until the asset is converted, so the page edits it.
+        static void AssertShowsEarlierDuration(VisualElement root)
+        {
+            var earlierField = FindPropertyField(root, k_SplashDurationPath);
+            Assert.IsNotNull(earlierField, "The page doesn't show the saved Splash Duration.");
+            Assert.IsTrue(earlierField.enabledSelf, "The saved Splash Duration is read-only before converting.");
+            Assert.IsNull(FindPropertyField(root, k_FirstLogoDurationPath), "The page shows the logo list's duration.");
+        }
+
+        static void AssertShowsFirstLogoDuration(VisualElement root)
+        {
+            var logoField = FindPropertyField(root, k_FirstLogoDurationPath);
+            Assert.IsNotNull(logoField, "The page has no Splash Duration after converting.");
+            Assert.IsTrue(logoField.enabledSelf, "Splash Duration is read-only after converting.");
+            Assert.IsNull(FindPropertyField(root, k_SplashDurationPath), "The page still shows the saved duration.");
         }
 
         static PropertyField FindPropertyField(VisualElement root, string bindingPath)

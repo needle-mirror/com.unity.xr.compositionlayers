@@ -493,8 +493,11 @@ namespace Unity.XR.CompositionLayers.Layers.Editor
 
         void SyncLayerDataToPopupField()
         {
-            if (m_LayerDataProperty == null || m_LayerDataElement == null)
+            if (m_LayerDataProperty == null || m_LayerDataElement == null || target == null)
                 return;
+
+            // The serialized state predates the undo or redo that queued this.
+            serializedObject.Update();
 
             var layerData = m_LayerDataProperty.managedReferenceValue as LayerData;
             SyncLayerDataToPopupField(layerData);

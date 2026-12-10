@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.UIElements;
+using UnityEditor.XR.CompositionLayers.Editor.ProjectValidation;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
@@ -38,11 +39,33 @@ namespace Unity.XR.CompositionLayers.Editor
             "an XR display, such as flat PC builds. When an XR display is running, layers fall back to emulation " +
             "regardless. To keep layers out of a flat build, deactivate their GameObjects instead.";
 
-        static readonly string[] k_SplashStylePaths =
+        const string k_FirstLogoPath = "m_SplashLogos.Array.data[0].";
+        const string k_SplashLogoCountPath = "m_SplashLogos.Array.size";
+
+        /// <summary>
+        /// The splash settings rows, in order, shared with the asset Inspector. A null label keeps the property's own
+        /// name. Until the logo list has its own UI, the first logo's fields take the place of the single splash image
+        /// and timing.
+        /// </summary>
+        internal static readonly (string path, string label)[] k_SplashStyleFields =
         {
-            "m_SplashImage", k_BackgroundTypePath, k_BackgroundColorPath, "m_SplashDuration", "m_FadeInDuration",
-            "m_FadeOutDuration", "m_FollowSpeed", "m_FollowDistance", "m_LockToHorizon", k_LayerTypePath,
+            (k_FirstLogoPath + "m_Texture", "Splash Image"),
+            (k_BackgroundTypePath, null),
+            (k_BackgroundColorPath, null),
+            (k_FirstLogoPath + "m_Duration", "Splash Duration"),
+            (k_FirstLogoPath + "m_FadeInDuration", "Fade In Duration"),
+            (k_FirstLogoPath + "m_FadeOutDuration", "Fade Out Duration"),
+            ("m_FollowSpeed", null),
+            ("m_FollowDistance", null),
+            ("m_LockToHorizon", null),
+            (k_LayerTypePath, null),
         };
+
+        internal const string k_MetaPassthroughHelpBoxName = "meta-passthrough-pre-splash";
+        internal const string k_MetaPassthroughMessage = "Meta Horizon OS shows a system loading screen before this " +
+            "splash screen, and the Passthrough background doesn't apply to it. To show Passthrough there too, go to " +
+            "Project Settings > XR Plug-in Management > OpenXR, and enable Passthrough Pre Splash Screen " +
+            "in the Meta Quest: Camera (Passthrough) feature.";
 
         const string k_IncludedShadersTooltip = "Player builds include these shaders through this settings asset in " +
             RuntimeSettingsMessages.k_PreloadedAssets + ".";
@@ -50,6 +73,12 @@ namespace Unity.XR.CompositionLayers.Editor
         const string k_IncludedShadersDocsUrl =
             "https://docs.unity3d.com/Packages/com.unity.xr.compositionlayers@7.0/" +
             "manual/get-started/graphics-settings.html#shader-inclusion";
+
+        const string k_MetaPassthroughDocsUrl =
+            "https://docs.unity3d.com/Packages/com.unity.xr.meta-openxr@7.0/" +
+            "manual/features/camera/passthrough.html#pre-splash-screen";
+
+        internal const string k_OpenDocumentationTooltip = "Open the documentation.";
 
         const float k_HelpIconSize = 16f;
         const float k_PageMargin = 10f;
@@ -71,6 +100,7 @@ namespace Unity.XR.CompositionLayers.Editor
         VisualElement m_SplashMessages;
         VisualElement m_SplashSettings;
         VisualElement m_BackgroundColorField;
+        VisualElement m_MetaPassthroughHelpBox;
         VisualElement m_LayerDataFields;
 
         internal CompositionLayersSettingsProvider(
@@ -203,14 +233,20 @@ namespace Unity.XR.CompositionLayers.Editor
             m_SplashMessages = new VisualElement();
             section.Add(m_SplashMessages);
 
+            m_MetaPassthroughHelpBox = CreateMetaPassthroughHelpBox();
             m_SplashSettings = new VisualElement();
-            foreach (var path in k_SplashStylePaths)
+            foreach (var (path, label) in k_SplashStyleFields)
             {
-                var field = new PropertyField(m_SerializedSettings.FindProperty(path));
+                var field = CreateSplashField(m_SerializedSettings, path, label);
+                if (field == null)
+                    continue;
+
                 if (path == k_BackgroundColorPath)
                     m_BackgroundColorField = field;
 
                 m_SplashSettings.Add(field);
+                if (path == k_BackgroundTypePath && m_MetaPassthroughHelpBox != null)
+                    m_SplashSettings.Add(m_MetaPassthroughHelpBox);
             }
 
             m_LayerDataFields = new VisualElement();
@@ -219,7 +255,63 @@ namespace Unity.XR.CompositionLayers.Editor
 
             section.TrackPropertyValue(m_SerializedSettings.FindProperty(k_BackgroundTypePath), _ => RefreshSplash());
             section.TrackPropertyValue(m_SerializedSettings.FindProperty(k_LayerTypePath), _ => RefreshSplash());
+
+            // Fix in Project Validation or a version control revert can convert the asset, or bring back the earlier
+            // fields, while the page is open. Editing an earlier field keeps it unconverted, so the bound field stays.
+            var settings = (CompositionLayersRuntimeSettings)m_SerializedSettings.targetObject;
+            var showsEarlierSplash = settings.HasEarlierSplashSettings;
+            foreach (var (_, earlierField) in SplashLogoMigration.k_EarlierFields)
+            {
+                section.TrackPropertyValue(m_SerializedSettings.FindProperty(earlierField), _ =>
+                {
+                    if (settings.HasEarlierSplashSettings != showsEarlierSplash)
+                        Rebuild();
+                });
+            }
+
+            // The first logo's fields only exist while the list has a logo.
+            section.TrackPropertyValue(m_SerializedSettings.FindProperty(k_SplashLogoCountPath), _ => Rebuild());
             return section;
+        }
+
+        static bool IsFirstLogoField(string path)
+        {
+            return path.StartsWith(k_FirstLogoPath, StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// Creates the field for a row of <see cref="k_SplashStyleFields"/>, or null when the first logo doesn't exist.
+        /// Until the asset is converted, a first logo row edits the earlier value instead, since the splash plays it.
+        /// </summary>
+        internal static PropertyField CreateSplashField(SerializedObject serializedSettings, string path, string label)
+        {
+            var showsEarlierValue = IsFirstLogoField(path)
+                && ((CompositionLayersRuntimeSettings)serializedSettings.targetObject).HasEarlierSplashSettings;
+            var shownPath = showsEarlierValue
+                ? SplashLogoMigration.GetEarlierField(path.Substring(k_FirstLogoPath.Length))
+                : path;
+            var property = serializedSettings.FindProperty(shownPath);
+            if (property == null)
+                return null;
+
+            return label == null ? new PropertyField(property) : new PropertyField(property, label);
+        }
+
+        // Only Meta OpenXR has a pre-splash setting, so other projects don't see the box.
+        static VisualElement CreateMetaPassthroughHelpBox()
+        {
+#if XR_META_OPENXR
+            var helpBox = new HelpBox(k_MetaPassthroughMessage, HelpBoxMessageType.Info)
+            {
+                name = k_MetaPassthroughHelpBoxName,
+            };
+            var helpIcon = CreateHelpIcon(k_MetaPassthroughDocsUrl);
+            helpIcon.style.marginRight = k_HeaderSpacing;
+            helpBox.Add(helpIcon);
+            return helpBox;
+#else
+            return null;
+#endif
         }
 
         VisualElement CreateEmulationSection()
@@ -266,7 +358,7 @@ namespace Unity.XR.CompositionLayers.Editor
             {
                 image = EditorGUIUtility.IconContent("_Help").image,
                 scaleMode = ScaleMode.ScaleToFit,
-                tooltip = "Open the documentation.",
+                tooltip = k_OpenDocumentationTooltip,
             };
             icon.style.width = k_HelpIconSize;
             icon.style.height = k_HelpIconSize;
@@ -315,6 +407,9 @@ namespace Unity.XR.CompositionLayers.Editor
 
             m_SplashSettings.style.display = splashEnabled ? DisplayStyle.Flex : DisplayStyle.None;
             m_BackgroundColorField.style.display = isPassthrough ? DisplayStyle.None : DisplayStyle.Flex;
+            if (m_MetaPassthroughHelpBox != null)
+                m_MetaPassthroughHelpBox.style.display = isPassthrough ? DisplayStyle.Flex : DisplayStyle.None;
+
             RefreshSplashMessages(splashEnabled);
             RefreshLayerDataFields();
         }
@@ -322,6 +417,9 @@ namespace Unity.XR.CompositionLayers.Editor
         void RefreshSplashMessages(bool splashEnabled)
         {
             m_SplashMessages.Clear();
+            var settings = (CompositionLayersRuntimeSettings)m_SerializedSettings.targetObject;
+            SplashLogoConvertHelpBox.AddTo(m_SplashMessages, settings, Rebuild);
+
             var messages = SplashSceneSetup.GetMessages(splashEnabled, SplashSceneSetup.IsPlayerSplashShown,
                 m_SplashScenes.GetScenes(), m_SplashScenes.Folder);
             foreach (var (text, type) in messages)

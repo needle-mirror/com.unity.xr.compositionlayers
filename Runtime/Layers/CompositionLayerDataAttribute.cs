@@ -34,12 +34,6 @@ namespace Unity.XR.CompositionLayers.Layers
         public bool SupportTransform = false;
 
         /// <summary>Suggested extension types to use with the <see cref="LayerData"/> on the <see cref="CompositionLayer"/>.</summary>
-#pragma warning disable CS0618
-        public Type[] SuggestedExtensionTypes
-        {
-            get => SuggestedExtenstionTypes;
-            set => SuggestedExtenstionTypes = value;
-        }
-#pragma warning restore CS0618
+        public Type[] SuggestedExtensionTypes { get; set; } = Type.EmptyTypes;
     }
 }

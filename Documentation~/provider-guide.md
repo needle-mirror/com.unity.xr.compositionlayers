@@ -97,8 +97,10 @@ To create a new type of layer, you must:
 A [LayerData] implementation does not have any required members and can be as simple as:
 
 ``` csharp
+using System;
 using Unity.XR.CompositionLayers.Layers;
 
+[Serializable]
 [CompositionLayerData(...)]
 public class ProvidedLayerData : LayerData {}
 ```

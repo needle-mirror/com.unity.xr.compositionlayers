@@ -43,8 +43,6 @@ Shader "Unlit/XRCompositionLayers/Uber"
             "UniversalMaterialType" = "SimpleLit"
         }
         LOD 100
-        Lighting Off
-        Fog { Mode Off }
         Blend [_SrcBlend] [_DstBlend], [_AlphaSrcBlend] [_AlphaDstBlend]
         ZTest Always
         ZWrite [_ZWrite]
@@ -88,8 +86,6 @@ Shader "Unlit/XRCompositionLayers/Uber"
             "UniversalMaterialType" = "SimpleLit"
         }
         LOD 100
-        Lighting Off
-        Fog { Mode Off }
         Blend [_SrcBlend] [_DstBlend], [_AlphaSrcBlend] [_AlphaDstBlend]
         ZTest Always
         ZWrite [_ZWrite]

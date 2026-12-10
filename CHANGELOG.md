@@ -8,6 +8,32 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [7.0.0-pre.2] - 2026-12-10
+
+### Changed
+
+* Changed `CompositionLayerExtension.Awake`, `OnEnable`, `OnDisable`, and `OnDestroy` from `public virtual` to `protected virtual`. Unity calls them, and code outside an extension can no longer call them. Overrides change from `public override` to `protected override`, and their calls to the base method keep working. For more information, refer to [Upgrade to Composition Layers 7.0](xref:xr-layers-upgrade-guide-7.0).
+* Changed the previous names of renamed API members to compile errors that name the replacement: `TexturesExtension.sourceTexture`, `CompositionLayerManager.mainCameraCache`, `CompositionLayerDataAttribute.SuggestedExtenstionTypes`, `MirrorViewRenderer.AlphaMode`, and the protected `LayerUIScale` fields `texturesExtension`, `canvasRect`, `canvasSizeX`, `canvasSizeY`, `canvasScaleX` and `canvasScaleY`. Unity's script updater still rewrites `sourceTexture` and `mainCameraCache`. Scenes and prefabs saved with earlier versions keep their Mirror View Renderer alpha mode. For more information, refer to [Upgrade to Composition Layers 7.0](xref:xr-layers-upgrade-guide-7.0).
+* Changed `CompositionLayersRuntimeSettings.Instance` and `CompositionLayersRuntimeSettings.EmulationInStandalone` to compile errors. `Instance` has no replacement. Configure the settings in **Project Settings** > **XR Plug-in Management** > **Composition Layers**. The **Emulation in Standalone** setting keeps working. For more information, refer to [Upgrade to Composition Layers 7.0](xref:xr-layers-upgrade-guide-7.0#runtime-settings-api).
+* Changed the splash screen properties of `CompositionLayersRuntimeSettings` to compile errors: `PassthroughSplashScreenEnabled`, `EnableSplashScreen`, `SplashImage`, `BackgroundType`, `BackgroundColor`, `SplashDuration`, `FadeInDuration`, `FadeOutDuration`, `FollowSpeed`, `FollowDistance`, `LockToHorizon`, `LayerType`, `QuadLayerData` and `CylinderLayerData`. They have no replacement. The splash screen keeps working, and you configure it in **Project Settings** > **XR Plug-in Management** > **Composition Layers**. For more information, refer to [Upgrade to Composition Layers 7.0](xref:xr-layers-upgrade-guide-7.0#splash-screen-api).
+* Changed how the settings asset stores the splash image and its timing. Convert a settings asset from an earlier version with **Convert Splash Screen Settings** on the **Composition Layers** settings page or with **Fix** in Project Validation. For more information, refer to [Upgrade to Composition Layers 7.0](xref:xr-layers-upgrade-guide-7.0#splash-logos).
+* Changed the XR Core Utilities dependency from 2.2.2 to 2.5.0.
+* Changed Project Validation so it no longer opens automatically when the Editor is launched to run tests from the command line with `-runTests`.
+* Changed the helper, custom editor and build types and the `ImageFilters` members that are obsolete as of 7.0.0-pre.1 to compile errors. The types are `CompositionLayerAnalyticsBuildProcessor`, `CompositionLayerProjectValidation`, `CompositionLayerProjectValidationRuleSetup`, `CompositionLayerBuildValidationRule`, `CompositionLayersRuntimeSettingsEditor`, `UIHandleEditor`, `UIFocusEditor`, `InteractiveUIMirrorEditor`, `InteractableUIMirrorResolutionEditor`, `MirrorViewRendererEditor`, `ProjectionEyeRigUtil` and `GraphicsSettingsHelpers`. The `ImageFilters` members are the `RenderPipeline` enum, the `HDRParams`, `BlitParams`, `TargetParams` and `MirrorViewParams` structs, `Blit`, `BlitMirrorView`, `BeginBatch` and `EndBatch`. `ImageFilters.AlphaMode` is unchanged. The package's inspectors, Project Validation rules and Projection Eye Rig window work as before. For more information, refer to [Upgrade to Composition Layers 7.0](xref:xr-layers-upgrade-guide-7.0).
+
+### Deprecated
+
+* Deprecated the earlier format of the splash screen settings. Settings assets that use it keep working, and Project Validation shows a warning until you convert them. Support for it will be removed in a future release. For more information, refer to [Upgrade to Composition Layers 7.0](xref:xr-layers-upgrade-guide-7.0#splash-logos).
+
+### Fixed
+
+* Fixed a Console warning logged when a Projection Layer (Stereo) was created. ([UUM-157413](https://issuetracker.unity3d.com/product/unity/issues/guid/UUM-157413))
+* Fixed composition layer emulation so it renders without errors when **Tile-Only Mode** is enabled on the Universal Render Pipeline (URP) Renderer, including in projects with no composition layers in the scene. Emulation now adds its render passes only to cameras it draws to. ([UUM-148807](https://issuetracker.unity3d.com/product/unity/issues/guid/UUM-148807))
+* Fixed `CompositionLayer` so that removing a saved `CompositionOutline` component when a scene opens in the Unity Editor marks the scene as modified, and saving the scene keeps the change.
+* Fixed shader compilation errors on Unity 7000.1 or newer by removing the fixed-function `Lighting` and `Fog` commands, which have no effect in programmable shaders and are no longer supported.
+* Fixed composition layer emulation in the Editor so an undo, a redo, or a reorder in the **Composition Layers** window no longer leaves behind a duplicate copy of every layer.
+* Fixed the **Composition Layer** Inspector so its **Layer Type** shows the current type after an undo or redo.
+
 ## [7.0.0-pre.1] - 2026-11-14
 
 ### Added

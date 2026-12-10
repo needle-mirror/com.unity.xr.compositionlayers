@@ -110,9 +110,7 @@ namespace Unity.XR.CompositionLayers
     }
 
 #if UNITY_EDITOR && ENABLE_CLOUD_SERVICES_ANALYTICS && UNITY_ANALYTICS
-    [System.Obsolete("CompositionLayerAnalyticsBuildProcessor is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 7.0.0-pre.1 and will be removed in a future release.")]
-    public class CompositionLayerAnalyticsBuildProcessor : IPostprocessBuildWithReport
-
+    class CompositionLayerAnalyticsBuildReporter : IPostprocessBuildWithReport
     {
         // This value determines the order of execution relative to other build processors.
         public int callbackOrder => 0;
@@ -122,6 +120,29 @@ namespace Unity.XR.CompositionLayers
         {
             // Call your analytics sending method here
             CompositionLayerAnalytics.SendUsageMetricsEvent();
+        }
+    }
+
+    /// <summary>
+    /// Obsolete. Not intended for use outside the Composition Layers package.
+    /// </summary>
+    [Obsolete("CompositionLayerAnalyticsBuildProcessor is not intended for use outside the Composition Layers " +
+        "package and is no longer supported as of Composition Layers 7.0.0-pre.2.", true)]
+    public class CompositionLayerAnalyticsBuildProcessor : IPostprocessBuildWithReport
+    {
+        /// <summary>
+        /// Obsolete. The order of this callback relative to other build callbacks.
+        /// </summary>
+        public int callbackOrder => 0;
+
+        /// <summary>
+        /// Obsolete. Does nothing.
+        /// </summary>
+        /// <param name="report">The build report.</param>
+        public void OnPostprocessBuild(BuildReport report)
+        {
+            // Unity calls every IPostprocessBuildWithReport, and CompositionLayerAnalyticsBuildReporter already sends
+            // the event.
         }
     }
 #endif

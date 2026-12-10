@@ -46,5 +46,7 @@ This release contains breaking changes. For the changes you need to make to your
 
 - `CompositionLayerExtension` and `LayerData` have a new protected `ReportChange()` method for reporting state that is modified in place.
 - The `ReportStateChange` callback on `CompositionLayerExtension` and `LayerData` is now `internal`.
+- The `Awake`, `OnEnable`, `OnDisable`, and `OnDestroy` methods of `CompositionLayerExtension` are now `protected`. For more information, refer to [Upgrade to Composition Layers 7.0](xref:xr-layers-upgrade-guide-7.0).
+- The splash screen properties of `CompositionLayersRuntimeSettings` are no longer supported. For more information, refer to [Upgrade to Composition Layers 7.0](xref:xr-layers-upgrade-guide-7.0#splash-screen-api).
 
 For a full list of changes in this version including backwards-compatible bugfixes, refer to the package [changelog](xref:xr-layers-changelog).

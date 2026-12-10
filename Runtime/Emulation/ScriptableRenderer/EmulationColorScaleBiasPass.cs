@@ -94,10 +94,8 @@ namespace Unity.XR.CompositionLayers.Emulation
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
         {
             UniversalResourceData resourceData = frameData.Get<UniversalResourceData>();
-            UniversalCameraData cameraData = frameData.Get<UniversalCameraData>();
 
-            var camera = cameraData.camera;
-            if (resourceData.isActiveTargetBackBuffer || !IsSupported(camera) || !IsExtensionInScene(camera))
+            if (resourceData.isActiveTargetBackBuffer)
                 return;
 
             TextureHandle source = resourceData.activeColorTexture;
@@ -148,13 +146,20 @@ namespace Unity.XR.CompositionLayers.Emulation
         /// </summary>
         static void InjectPass(ScriptableRenderContext renderContext, Camera currCamera)
         {
-            var data = currCamera.GetUniversalAdditionalCameraData();
-            if (data != null && data.scriptableRenderer != null)
+            if (!IsSupported(currCamera) || !ColorScaleBiasPass.IsExtensionInScene(currCamera))
             {
-#pragma warning disable CS0618
-                data.scriptableRenderer.EnqueuePass(ColorScaleBiasPass);
-#pragma warning restore CS0618
+                return;
             }
+
+            var data = currCamera.GetUniversalAdditionalCameraData();
+            if (data == null || data.scriptableRenderer == null)
+            {
+                return;
+            }
+
+#pragma warning disable CS0618
+            data.scriptableRenderer.EnqueuePass(ColorScaleBiasPass);
+#pragma warning restore CS0618
         }
 
         /// <summary>

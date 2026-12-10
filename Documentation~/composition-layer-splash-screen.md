@@ -15,3 +15,5 @@ To use the Splash Screen provided by Composition Layers, you must disable the de
 
 ## Splash Screen Settings
 To configure the splash screen, go to **Edit** > **Project Settings** > **XR Plug-in Management** > **Composition Layers**. For a description of each setting, refer to [Composition Layers settings (XR Plug-in Management) reference](xref:xr-layers-project-settings#splash-screen).
+
+If your project has splash screen settings from an earlier version of Composition Layers, convert them to the new format. For more information, refer to [Convert splash screen settings](xref:xr-layers-upgrade-guide-7.0#splash-logos).

@@ -6,7 +6,6 @@ using Object = UnityEngine.Object;
 
 namespace Unity.XR.CompositionLayers.Tests.Editor
 {
-#pragma warning disable CS0618 // The validation types are obsolete for use outside the package.
     class RuntimeSettingsMigrationRuleTests : RuntimeSettingsTestBase
     {
         const string k_NoAsset = "no asset";
@@ -99,5 +98,4 @@ namespace Unity.XR.CompositionLayers.Tests.Editor
             Assert.IsTrue(m_Validation.HasNewAsset(), "New asset not refreshed after move.");
         }
     }
-#pragma warning restore CS0618
 }

@@ -111,7 +111,6 @@ namespace Unity.XR.CompositionLayers.Services
         {
             if (type.IsSubclassOf(typeof(LayerData)) && !type.IsAbstract)
             {
-                // TODO fix for no attribute
                 foreach (var attr in type.GetCustomAttributes(typeof(CompositionLayerDataAttribute), false))
                 {
                     var compAttr = attr as CompositionLayerDataAttribute;

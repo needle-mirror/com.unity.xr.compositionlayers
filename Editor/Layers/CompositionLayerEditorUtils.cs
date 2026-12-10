@@ -96,6 +96,20 @@ namespace Unity.XR.CompositionLayers.Layers.Editor
             Selection.activeGameObject = go;
         }
 
+        /// <summary>
+        /// Makes the selected layer an interactive UI layer. Without the UI module, adds the Interactable UI Mirror,
+        /// whose Inspector offers to install the XR Interaction Toolkit, which enables the UI module.
+        /// </summary>
+        internal static void AddInteractableUIToActiveGameObject()
+        {
+#if UNITY_MODULES_UI
+            AddCanvasToActiveGameObject();
+#else
+            Undo.AddComponent<UIInteraction.InteractableUIMirror>(Selection.activeGameObject);
+#endif
+        }
+
+#if UNITY_MODULES_UI
         public static void AddCanvasToActiveGameObject()
         {
             // Create a Canvas GameObject
@@ -106,6 +120,7 @@ namespace Unity.XR.CompositionLayers.Layers.Editor
             canvasGameObject.GetComponent<RectTransform>().sizeDelta = new Vector2(500f, 500f);
             Undo.RegisterCreatedObjectUndo(canvasGameObject, "Created canvas");
         }
+#endif
 
         static CompositionLayer CreateCompositionLayerComponents(GameObject gameObject, Type dataType, bool recordUndo)
         {
@@ -185,9 +200,7 @@ namespace Unity.XR.CompositionLayers.Layers.Editor
             if (texExt == null) texExt = gameObj.AddComponent<TexturesExtension>();
             texExt.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy;
 
-#pragma warning disable CS0618
-            ProjectionEyeRigUtil.ShowWindow(gameObj);
-#pragma warning restore CS0618
+            ProjectionEyeRigWindow.ShowWindow(gameObj);
         }
 
         public static void CreateLayerComponentMenuItem(Type dataType)

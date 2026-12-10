@@ -71,8 +71,7 @@ namespace Unity.XR.CompositionLayers
         private CompositionLayer m_compositionLayer;
 
         /// <inheritdoc cref="MonoBehaviour"/>
-        [Obsolete("Awake is a Unity callback that the package drives. Calling it directly is obsolete as of Composition Layers 7.0.0-pre.1, and it will become protected in a future release.")]
-        public virtual void Awake()
+        protected virtual void Awake()
         {
             InitializeStateChangeReporting();
         }
@@ -91,16 +90,14 @@ namespace Unity.XR.CompositionLayers
         }
 
         /// <inheritdoc cref="MonoBehaviour"/>
-        [Obsolete("OnDestroy is a Unity callback that the package drives. Calling it directly is obsolete as of Composition Layers 7.0.0-pre.1, and it will become protected in a future release.")]
-        public virtual void OnDestroy()
+        protected virtual void OnDestroy()
         {
             ReportStateChange?.Invoke();
             ReportStateChange = null;
         }
 
         /// <inheritdoc cref="MonoBehaviour"/>
-        [Obsolete("OnEnable is a Unity callback that the package drives. Calling it directly is obsolete as of Composition Layers 7.0.0-pre.1, and it will become protected in a future release.")]
-        public virtual void OnEnable()
+        protected virtual void OnEnable()
         {
             if (!CompositionLayer.Extensions.Contains(this))
             {
@@ -110,8 +107,7 @@ namespace Unity.XR.CompositionLayers
         }
 
         /// <inheritdoc cref="MonoBehaviour"/>
-        [Obsolete("OnDisable is a Unity callback that the package drives. Calling it directly is obsolete as of Composition Layers 7.0.0-pre.1, and it will become protected in a future release.")]
-        public virtual void OnDisable()
+        protected virtual void OnDisable()
         {
             if (CompositionLayer != null)
                 CompositionLayer.Extensions?.Remove(this);
