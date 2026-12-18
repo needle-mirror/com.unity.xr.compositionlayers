@@ -66,8 +66,9 @@ namespace Unity.XR.CompositionLayers.Layers
         }
 
         /// <summary>
-        /// Report state change for the <see cref="CompositionLayer"/> associated with this <see cref="LayerData"/>.
+        /// Obsolete. Call <see cref="ReportChange"/> instead.
         /// </summary>
+        [Obsolete("ReportStateChange is obsolete as of Composition Layers 2.7.0, and it will become internal in a future release. Call ReportChange to report a state change instead.")]
         protected internal Action ReportStateChange;
 
         /// <summary>
@@ -82,10 +83,22 @@ namespace Unity.XR.CompositionLayers.Layers
         {
             if (!(oldValue?.Equals(newValue) ?? false))
             {
-                ReportStateChange?.Invoke();
+                ReportChange();
                 return newValue;
             }
             return oldValue;
+        }
+
+        /// <summary>
+        /// Reports to the layer provider that this layer data's state changed in a way that
+        /// <see cref="UpdateValue{T}"/> cannot detect, for example when a collection or texture it
+        /// references is modified in place.
+        /// </summary>
+        protected internal void ReportChange()
+        {
+#pragma warning disable CS0618
+            ReportStateChange?.Invoke();
+#pragma warning restore CS0618
         }
 
         /// <summary>

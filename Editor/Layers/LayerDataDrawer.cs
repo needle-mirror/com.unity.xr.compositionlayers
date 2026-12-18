@@ -70,7 +70,7 @@ namespace Unity.XR.CompositionLayers.Layers.Editor
 
         /// <summary>
         /// Used to <see cref="SerializedObject.ApplyModifiedProperties"/> then
-        /// <see cref="LayerData.ReportStateChange"/> so any changes made in the editor are reported
+        /// <see cref="LayerData.ReportChange"/> so any changes made in the editor are reported
         /// back to the <see cref="Unity.XR.CompositionLayers.Services.CompositionLayerManager"/>
         /// </summary>
         /// <param name="property">Property the <see cref="PropertyDrawer"/> is drawing.</param>

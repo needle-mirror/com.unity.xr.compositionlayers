@@ -125,11 +125,19 @@ namespace Unity.XR.CompositionLayers
             get => m_LayerData;
             internal set
             {
+                var previousLayerData = m_LayerData;
                 m_LayerData = UpdateValue(m_LayerData, value);
                 if (LayerData != null)
+                {
+#pragma warning disable CS0618
                     LayerData.ReportStateChange = ReportStateChange;
+#pragma warning restore CS0618
+                }
+
 #if UNITY_EDITOR
                 CacheResetState();
+                if (previousLayerData is ProjectionLayerRigData previousRig && value is not ProjectionLayerRigData)
+                    previousRig.RemoveFromLayer(this);
 #endif
             }
         }
@@ -196,7 +204,9 @@ namespace Unity.XR.CompositionLayers
         {
             if (LayerData != null)
             {
+#pragma warning disable CS0618
                 LayerData.ReportStateChange = ReportStateChange;
+#pragma warning restore CS0618
                 if (!LayerData.Validate(this))
                     return;
             }
@@ -352,7 +362,9 @@ namespace Unity.XR.CompositionLayers
 #if UNITY_EDITOR
             if (LayerData != null)
             {
+#pragma warning disable CS0618
                 LayerData.ReportStateChange = ReportStateChange;
+#pragma warning restore CS0618
             }
 
             CacheResetState();

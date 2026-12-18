@@ -172,7 +172,7 @@ namespace Unity.XR.CompositionLayers.Services
         /// <summary>
         /// Main camera cache accessor
         /// </summary>
-        public static Camera mainCameraCache
+        public static Camera MainCameraCache
         {
             get
             {
@@ -970,7 +970,7 @@ namespace Unity.XR.CompositionLayers.Services
 
             public ProjectionRigOffsetSynchronizer()
             {
-                m_MainCameraTransform = mainCameraCache?.transform;
+                m_MainCameraTransform = MainCameraCache?.transform;
             }
 
             public void AddProjectionRig(CompositionLayer projectionRig)
@@ -1014,7 +1014,7 @@ namespace Unity.XR.CompositionLayers.Services
             bool ParentsHaveChanged()
             {
                 if (m_MainCameraTransform == null)
-                    m_MainCameraTransform = mainCameraCache?.transform;
+                    m_MainCameraTransform = MainCameraCache?.transform;
 
                 bool parentsHaveChanged = false;
                 var currentParent = m_MainCameraTransform?.parent;
@@ -1036,7 +1036,7 @@ namespace Unity.XR.CompositionLayers.Services
             Pose GetTotalLocalPoseOffsetOfMainCameraParents()
             {
                 if (m_MainCameraTransform == null)
-                    m_MainCameraTransform = mainCameraCache?.transform;
+                    m_MainCameraTransform = MainCameraCache?.transform;
 
                 var totalLocalPoseOffset = Pose.identity;
                 Transform currentParent = m_MainCameraTransform?.parent;

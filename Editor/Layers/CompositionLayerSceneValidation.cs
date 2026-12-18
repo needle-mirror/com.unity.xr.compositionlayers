@@ -55,7 +55,7 @@ namespace Unity.XR.CompositionLayers.Layers.Editor
                 return s_CachedCamera;
 
             s_CachedCameraFrame = frame;
-            s_CachedCamera = CompositionLayerManager.mainCameraCache;
+            s_CachedCamera = CompositionLayerManager.MainCameraCache;
             if (s_CachedCamera != null)
                 return s_CachedCamera;
 

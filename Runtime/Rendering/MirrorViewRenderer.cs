@@ -19,15 +19,22 @@ namespace Unity.XR.CompositionLayers.Rendering
     [ExecuteAlways]
     [RequireComponent(typeof(Camera))]
     [DefaultExecutionOrder(32000)]
-    public class MirrorViewRenderer : MonoBehaviour
+    public partial class MirrorViewRenderer : MonoBehaviour
     {
         const CameraEvent TargetCameraEvent = CameraEvent.AfterEverything;
 
         /// <summary>
-        /// AlphaMode.Opaque works fine in most cases.
-        /// AlphaMode.Alpha or AlphaMode.Premultily will be used for overlay drawing. (Need the alpha channel on back buffers.)
+        /// How the mirror view blends with the back buffer. <see cref="ImageFilters.AlphaMode.Opaque"/> works in most cases.
+        /// <see cref="ImageFilters.AlphaMode.Alpha"/> or <see cref="ImageFilters.AlphaMode.Premultiply"/> are used for overlay
+        /// drawing and need an alpha channel on the back buffer.
         /// </summary>
-        public ImageFilters.AlphaMode AlphaMode = ImageFilters.AlphaMode.Opaque;
+        public ImageFilters.AlphaMode AlphaBlendMode
+        {
+#pragma warning disable CS0618
+            get => AlphaMode;
+            set => AlphaMode = value;
+#pragma warning restore CS0618
+        }
 
         Camera m_Camera;
         CommandBuffer m_CommandBuffer;
@@ -35,7 +42,9 @@ namespace Unity.XR.CompositionLayers.Rendering
         XRDisplaySubsystem m_DisplaySubsystem;
         int m_MirrorBlitMode;
 
+#pragma warning disable CS0618
         ImageFilters.RenderPipeline m_RenderPipeline;
+#pragma warning restore CS0618
 
         void Start()
         {
@@ -111,6 +120,7 @@ namespace Unity.XR.CompositionLayers.Rendering
                 {
                     m_Camera.clearFlags = CameraClearFlags.Nothing;
                     m_Camera.renderingPath = RenderingPath.Forward; // Supports build-in render pipeline only.
+#pragma warning disable CS0618
                     m_RenderPipeline = ImageFilters.RenderPipeline.Builtin;
                     if (GraphicsSettings.currentRenderPipeline != null)
                     {
@@ -137,6 +147,7 @@ namespace Unity.XR.CompositionLayers.Rendering
                         }
 #endif
                     }
+#pragma warning restore CS0618
                     else
                     {
                         m_Camera.stereoTargetEye = StereoTargetEyeMask.None;
@@ -218,7 +229,9 @@ namespace Unity.XR.CompositionLayers.Rendering
         {
             if (camera == m_Camera)
             {
+#pragma warning disable CS0618
                 if (m_RenderPipeline == ImageFilters.RenderPipeline.Universal)
+#pragma warning restore CS0618
                     Graphics.ExecuteCommandBuffer(m_CommandBuffer);
                 else
                     context.ExecuteCommandBuffer(m_CommandBuffer);
@@ -261,15 +274,17 @@ namespace Unity.XR.CompositionLayers.Rendering
 
             m_CommandBuffer.Clear();
 
+#pragma warning disable CS0618
             var mirrorViewParams = new ImageFilters.MirrorViewParams();
             mirrorViewParams.displaySubsystem = m_DisplaySubsystem;
             mirrorViewParams.mainCamera = CompositionLayerUtils.GetStereoMainCamera();
             mirrorViewParams.mirrorViewCamera = m_Camera;
             mirrorViewParams.blitMode = m_MirrorBlitMode == XRMirrorViewBlitMode.Default ? XRMirrorViewBlitMode.SideBySide : m_MirrorBlitMode;
-            mirrorViewParams.alphaMode = AlphaMode;
+            mirrorViewParams.alphaMode = AlphaBlendMode;
             mirrorViewParams.renderPipeline = m_RenderPipeline;
 
             ImageFilters.BlitMirrorView(m_CommandBuffer, mirrorViewParams);
+#pragma warning restore CS0618
         }
     }
 }

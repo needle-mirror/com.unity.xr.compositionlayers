@@ -13,6 +13,7 @@ namespace Unity.XR.CompositionLayers.Layers.Editor
     /// <summary>
     /// Supports workflow for creating projection eye rig.
     /// </summary>
+    [System.Obsolete("ProjectionEyeRigUtil is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
     public partial class ProjectionEyeRigUtil : EditorWindow
     {
         private string newLayerName = ""; // Stores the new layer name
@@ -94,7 +95,7 @@ namespace Unity.XR.CompositionLayers.Layers.Editor
                 child.gameObject.layer = layerIndex;
             }
             // if found main camera, then eliminate layer from cullingMask
-            var mainCamera = CompositionLayerManager.mainCameraCache;
+            var mainCamera = CompositionLayerManager.MainCameraCache;
             float cameraDepth = 0;
             if (mainCamera != null)
             {

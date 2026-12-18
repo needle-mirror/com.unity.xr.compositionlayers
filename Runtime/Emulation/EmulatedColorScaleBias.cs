@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using Unity.XR.CompositionLayers.Extensions;
 using Unity.XR.CompositionLayers.Services;
+using Unity.XR.CoreUtils;
 using UnityEditor;
 using System.Collections.Generic;
 using UnityEngine.XR.CompositionLayers.Rendering.Internals;
@@ -85,7 +86,7 @@ namespace Unity.XR.CompositionLayers.Emulation
         /// </summary>
         void OnEnable()
         {
-            m_GameViewCamera = CompositionLayerManager.mainCameraCache;
+            m_GameViewCamera = CompositionLayerManager.MainCameraCache;
             if (m_GameViewCamera == null)
                 return;
 
@@ -226,7 +227,8 @@ namespace Unity.XR.CompositionLayers.Emulation
                 return EmulatedCompositionLayerUtils.EmulationInPlayMode && !XRHelper.GetDeviceConnected();
             }
 #elif UNITY_STANDALONE
-            return CompositionLayersRuntimeSettings.Instance.EmulationInStandalone && !XRHelper.GetDeviceConnected();
+            return ScriptableSettings<CompositionLayersRuntimeSettings>.Instance.IsEmulationInStandaloneEnabled
+                && !XRHelper.GetDeviceConnected();
 #endif
         }
 

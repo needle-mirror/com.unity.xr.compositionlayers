@@ -9,6 +9,7 @@ namespace Unity.XR.CompositionLayers.Editor
     /// Custom editor for <see cref="CompositionLayersRuntimeSettings"/>.
     /// </summary>
     [CustomEditor(typeof(CompositionLayersRuntimeSettings))]
+    [System.Obsolete("CompositionLayersRuntimeSettingsEditor is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
     public class CompositionLayersRuntimeSettingsEditor : UnityEditor.Editor
     {
         const string k_CompositionSplashSceneTemplate = "Packages/com.unity.xr.compositionlayers/Runtime/Scenes/CompositionSplash.unity";
@@ -104,17 +105,17 @@ namespace Unity.XR.CompositionLayers.Editor
                         {
                             serializedObject.ApplyModifiedProperties();
 
-                            if (settings.EnableSplashScreen && !SplashSceneExistsInBuildSettings())
+                            if (settings.IsSplashScreenEnabled && !SplashSceneExistsInBuildSettings())
                                 AddSplashScene();
-                            else if (!settings.EnableSplashScreen && SplashSceneExistsInBuildSettings())
+                            else if (!settings.IsSplashScreenEnabled && SplashSceneExistsInBuildSettings())
                                 RemoveSceneAtPath(k_CompositionSplashScenePath);
                         }
                     }
                     // Hide the Splash Settings if the splash screen is disabled, or if the LayerData is not relevant to the LayerType
-                    else if(IsSplashSetting(prop.name) && !settings.EnableSplashScreen
-                            || prop.name == k_QuadLayerData && settings.LayerType == CompositionLayersRuntimeSettings.Layer.Cylinder
-                            || prop.name == k_CylinderLayerData && settings.LayerType == CompositionLayersRuntimeSettings.Layer.Quad
-                            || prop.name == k_BackgroundColor && settings.BackgroundType == CompositionLayersRuntimeSettings.SplashBackgroundType.Passthrough)
+                    else if(IsSplashSetting(prop.name) && !settings.IsSplashScreenEnabled
+                            || prop.name == k_QuadLayerData && settings.SplashScreenLayerType == CompositionLayersRuntimeSettings.Layer.Cylinder
+                            || prop.name == k_CylinderLayerData && settings.SplashScreenLayerType == CompositionLayersRuntimeSettings.Layer.Quad
+                            || prop.name == k_BackgroundColor && settings.SplashScreenBackgroundType == CompositionLayersRuntimeSettings.SplashBackgroundType.Passthrough)
                     {
                         continue;
                     }
@@ -125,7 +126,7 @@ namespace Unity.XR.CompositionLayers.Editor
 
                         // Display each parameter of the LayerData
                         SerializedProperty layerData;
-                        switch(settings.LayerType)
+                        switch(settings.SplashScreenLayerType)
                         {
                             case CompositionLayersRuntimeSettings.Layer.Quad:
                                 layerData = serializedObject.FindProperty(k_QuadLayerData);

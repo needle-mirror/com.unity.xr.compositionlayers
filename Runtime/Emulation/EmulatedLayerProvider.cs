@@ -341,7 +341,7 @@ namespace Unity.XR.CompositionLayers.Emulation
 
         void AddEmulationToActiveCamera()
         {
-            var mainCamera = CompositionLayerManager.mainCameraCache;
+            var mainCamera = CompositionLayerManager.MainCameraCache;
             if (mainCamera != null)
                 m_ActiveCameras.Add(mainCamera);
         }

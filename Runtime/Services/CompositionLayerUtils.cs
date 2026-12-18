@@ -58,7 +58,7 @@ namespace Unity.XR.CompositionLayers.Services
                     var listViewIcon = hasCompAttr && !string.IsNullOrEmpty(compAttr.ListViewIcon) ? compAttr.ListViewIcon : "";
                     var preferOverlay = !hasCompAttr || compAttr.PreferOverlay;
                     var supportTransform = hasCompAttr && compAttr.SupportTransform;
-                    var suggestedExtenstionTypes = hasCompAttr ? compAttr.SuggestedExtenstionTypes : Type.EmptyTypes;
+                    var suggestedExtensionTypes = hasCompAttr ? compAttr.SuggestedExtensionTypes : Type.EmptyTypes;
 
                     var layerDataDescriptor = new LayerDataDescriptor(
                         provider,
@@ -71,7 +71,7 @@ namespace Unity.XR.CompositionLayers.Services
                         preferOverlay,
                         supportTransform,
                         layerDataType,
-                        suggestedExtenstionTypes);
+                        suggestedExtensionTypes);
 
                     if (k_LayerDescriptors.ContainsKey(layerDataDescriptor.TypeFullName))
                         throw new ArgumentException($"Layer Data already exists with Id of {layerDataDescriptor.TypeFullName}");
@@ -123,7 +123,6 @@ namespace Unity.XR.CompositionLayers.Services
         {
             if (type.IsSubclassOf(typeof(LayerData)) && !type.IsAbstract)
             {
-                // TODO fix for no attribute
                 foreach (var attr in type.GetCustomAttributes(typeof(CompositionLayerDataAttribute), false))
                 {
                     var compAttr = attr as CompositionLayerDataAttribute;
@@ -398,7 +397,7 @@ namespace Unity.XR.CompositionLayers.Services
 
         internal static Camera GetStereoMainCamera()
         {
-            var mainCamera = CompositionLayerManager.mainCameraCache;
+            var mainCamera = CompositionLayerManager.MainCameraCache;
             if (ValidateStereoCamera(mainCamera))
             {
                 return mainCamera;

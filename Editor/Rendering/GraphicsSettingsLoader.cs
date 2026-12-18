@@ -1,4 +1,5 @@
 using UnityEditor;
+using Unity.XR.CoreUtils;
 using UnityEngine;
 
 namespace Unity.XR.CompositionLayers.Rendering.Editor
@@ -23,7 +24,7 @@ namespace Unity.XR.CompositionLayers.Rendering.Editor
                 EditorUserBuildSettings.activeBuildTarget == BuildTarget.StandaloneWindows64 ||
                 EditorUserBuildSettings.activeBuildTarget == BuildTarget.StandaloneOSX ||
                 EditorUserBuildSettings.activeBuildTarget == BuildTarget.StandaloneLinux64) &&
-                CompositionLayersRuntimeSettings.Instance.EmulationInStandalone)
+                ScriptableSettings<CompositionLayersRuntimeSettings>.Instance.IsEmulationInStandaloneEnabled)
             {
                 AddShadersToGraphicsSettings();
             }
@@ -31,6 +32,7 @@ namespace Unity.XR.CompositionLayers.Rendering.Editor
 
         static void AddShadersToGraphicsSettings()
         {
+#pragma warning disable CS0618
             if (GraphicsSettingsHelpers.AddAlwaysIncludedShaders(GraphicsSettingsHelpers.ShaderType.Uber))
             {
                 Debug.Log("Standalone build target detected. Adding Uber shader to Graphics Settings for Emulation.");
@@ -40,6 +42,7 @@ namespace Unity.XR.CompositionLayers.Rendering.Editor
             {
                 Debug.Log("Standalone build target detected. Adding Color Scale Bias shader to Graphics Settings for Emulation.");
             }
+#pragma warning restore CS0618
 
         }
     }

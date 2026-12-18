@@ -13,7 +13,7 @@ namespace Unity.XR.CompositionLayers.Layers
         InspectorIcon = "",
         ListViewIcon = "",
         Description = "Projection Layer",
-        SuggestedExtenstionTypes = new[] { typeof(TexturesExtension) }
+        SuggestedExtensionTypes = new[] { typeof(TexturesExtension) }
      )]
     public class ProjectionLayerData : LayerData { }
 }

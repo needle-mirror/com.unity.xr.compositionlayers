@@ -24,6 +24,7 @@ Please note for older versions of Composition Layers there are different version
 
 |Composition Layers Package Version | OpenXR Package Version |
 | :--- | :--- |
+|`2.7.0` | `1.19.0`+|
 |`2.6.0` | `1.19.0-pre.2`+|
 |`2.5.0` | `1.18.0`+|
 |`2.4.0` | `1.15.1`+ |
@@ -53,7 +54,7 @@ After you install the package, refer to [Settings](xref:xr-layers-settings) for 
 
 ## Other common XR packages
 
-The following table outlines the recommended versions for other common XR packages when using composition layers <code class="long_version">2.6.0</code>:
+The following table outlines the recommended versions for other common XR packages when using composition layers <code class="long_version">2.7.0</code>:
 
 | Package | Version |
 |:--------|:--------|

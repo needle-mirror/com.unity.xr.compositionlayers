@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 namespace UnityEditor.XR.CompositionLayers.Editor.ProjectValidation
 {
+#pragma warning disable CS0618
     /// <summary>
     /// Validation rule generator for shared validation rules between multiple features.
     /// </summary>
@@ -54,5 +55,6 @@ namespace UnityEditor.XR.CompositionLayers.Editor.ProjectValidation
         }
 #endif
     }
+#pragma warning restore CS0618
 }
 #endif

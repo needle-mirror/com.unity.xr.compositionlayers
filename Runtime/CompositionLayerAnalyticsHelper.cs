@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 using Unity.XR.CompositionLayers.Layers;
 using Unity.XR.CompositionLayers.Services;
 using Unity.XR.CompositionLayers.Extensions;
+using Unity.XR.CoreUtils;
 #if LIFECYCLE_APIS_AVAILABLE
 using Unity.Scripting.LifecycleManagement;
 #endif
@@ -99,7 +100,7 @@ namespace Unity.XR.CompositionLayers
                 m_totalLayerTypesUsage += layerTypeUsage;
             }
 
-            m_isEnabledSplashScreen = CompositionLayersRuntimeSettings.Instance.EnableSplashScreen;
+            m_isEnabledSplashScreen = ScriptableSettings<CompositionLayersRuntimeSettings>.Instance.IsSplashScreenEnabled;
         }
 
         /// <summary>
@@ -146,7 +147,7 @@ namespace Unity.XR.CompositionLayers
                         }
                     }
 
-                    if (texturesExtension != null && (texturesExtension.sourceTexture ==
+                    if (texturesExtension != null && (texturesExtension.SourceTexture ==
                                                       TexturesExtension.SourceTextureEnum.AndroidSurface))
                     {
                         layerTypeName += ".AndroidSurface";

@@ -10,6 +10,7 @@ namespace Unity.XR.CompositionLayers.Rendering.Editor
     /// <summary>
     /// Helper methods for working with the graphics settings.
     /// </summary>
+    [System.Obsolete("GraphicsSettingsHelpers is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
     public static partial class GraphicsSettingsHelpers
     {
         /// <summary>

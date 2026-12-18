@@ -13,6 +13,7 @@ namespace UnityEditor.XR.CompositionLayers.Editor.ProjectValidation
     /// <summary>
     /// Project validation rule class for composition layer package.
     /// </summary>
+    [System.Obsolete("CompositionLayerProjectValidationRuleSetup is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
     public partial class CompositionLayerProjectValidationRuleSetup
     {
 #if LIFECYCLE_APIS_AVAILABLE

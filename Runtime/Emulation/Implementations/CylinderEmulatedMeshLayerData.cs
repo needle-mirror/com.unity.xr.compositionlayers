@@ -81,8 +81,6 @@ namespace Unity.XR.CompositionLayers.Emulation.Implementations
             if (mesh != null && !m_ValuesChanged)
                 return;
 
-            // TODO dynamic step count was causing an issue when scrubbing the fov slider.
-            // var stepCount = (int)m_FOV / 10;
             // Cropping to maintain aspect ratio if enabled.
             FixAspectRatio();
             var stepCount = 32;
@@ -161,13 +159,13 @@ namespace Unity.XR.CompositionLayers.Emulation.Implementations
                             float texRatio = 1f;
 
 
-                            if (textureExt.sourceTexture == TexturesExtension.SourceTextureEnum.LocalTexture)
+                            if (textureExt.SourceTexture == TexturesExtension.SourceTextureEnum.LocalTexture)
                             {
                                 if (textureExt.LeftTexture == null)
                                     break;
                                 texRatio = (float)textureExt.LeftTexture.width / (float)textureExt.LeftTexture.height;
                             }
-                            else if (textureExt.sourceTexture == TexturesExtension.SourceTextureEnum.AndroidSurface)
+                            else if (textureExt.SourceTexture == TexturesExtension.SourceTextureEnum.AndroidSurface)
                             {
                                 texRatio = (float)textureExt.Resolution.x / (float)textureExt.Resolution.y;
                             }

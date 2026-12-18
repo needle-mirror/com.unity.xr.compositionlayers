@@ -188,7 +188,9 @@ namespace Unity.XR.CompositionLayers.Layers.Editor
             if (texExt == null) texExt = gameObj.AddComponent<TexturesExtension>();
             texExt.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy;
 
+#pragma warning disable CS0618
             ProjectionEyeRigUtil.ShowWindow(gameObj);
+#pragma warning restore CS0618
         }
 
         public static void CreateLayerComponentMenuItem(Type dataType)

@@ -6,3 +6,4 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("Unity.XR.Oculus")]
 [assembly: InternalsVisibleTo("Unity.XR.Simulation")]
 [assembly: InternalsVisibleTo("Unity.XR.CompositionLayers.UIInteraction")]
+[assembly: InternalsVisibleTo("Unity.XR.PSVR2")]

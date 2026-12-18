@@ -38,6 +38,7 @@ namespace Unity.XR.CompositionLayers.Rendering
         /// <summary>
         /// Enumerates the supported render pipelines.
         /// </summary>
+        [Obsolete("ImageFilters.RenderPipeline is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
         public enum RenderPipeline
         {
             /// <summary>
@@ -58,6 +59,7 @@ namespace Unity.XR.CompositionLayers.Rendering
         /// <summary>
         /// Represents HDR parameters for image processing.
         /// </summary>
+        [Obsolete("ImageFilters.HDRParams is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
         public struct HDRParams
         {
             const float defaultNitsForPaperWhite = 160.0f;
@@ -141,6 +143,7 @@ namespace Unity.XR.CompositionLayers.Rendering
         /// <summary>
         /// Parameters for blitting textures.
         /// </summary>
+        [Obsolete("ImageFilters.BlitParams is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
         public struct BlitParams
         {
             /// <summary>
@@ -226,6 +229,7 @@ namespace Unity.XR.CompositionLayers.Rendering
         /// <summary>
         /// Parameters for the blit target.
         /// </summary>
+        [Obsolete("ImageFilters.TargetParams is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
         public struct TargetParams
         {
             /// <summary>
@@ -288,6 +292,7 @@ namespace Unity.XR.CompositionLayers.Rendering
         /// <summary>
         /// Parameters for mirror view rendering.
         /// </summary>
+        [Obsolete("ImageFilters.MirrorViewParams is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
         public struct MirrorViewParams
         {
             /// <summary>
@@ -360,6 +365,7 @@ namespace Unity.XR.CompositionLayers.Rendering
         /// <summary>
         /// Begins a batch of image operations.
         /// </summary>
+        [Obsolete("ImageFilters.BeginBatch is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
         public static void BeginBatch()
         {
             if (s_BatchingDepth == 0)
@@ -376,6 +382,7 @@ namespace Unity.XR.CompositionLayers.Rendering
         /// <summary>
         /// Ends a batch of image operations and executes the command buffer.
         /// </summary>
+        [Obsolete("ImageFilters.EndBatch is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
         public static void EndBatch()
         {
             if (s_BatchingDepth > 0)
@@ -395,6 +402,7 @@ namespace Unity.XR.CompositionLayers.Rendering
         /// </summary>
         /// <param name="blitParam">Parameters for the blit operation.</param>
         /// <param name="targetParams">Parameters for the blit target.</param>
+        [Obsolete("ImageFilters.Blit is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
         public static void Blit(in BlitParams blitParam, in TargetParams targetParams)
         {
             BeginBatch();
@@ -408,6 +416,7 @@ namespace Unity.XR.CompositionLayers.Rendering
         /// <param name="cmd">The command buffer to use.</param>
         /// <param name="blitParam">Parameters for the blit operation.</param>
         /// <param name="targetDisplay">The target display index.</param>
+        [Obsolete("ImageFilters.Blit is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
         public static void Blit(CommandBuffer cmd, in BlitParams blitParam, int targetDisplay)
         {
             var targetParams = new TargetParams(targetDisplay);
@@ -420,6 +429,7 @@ namespace Unity.XR.CompositionLayers.Rendering
         /// <param name="cmd">The command buffer to use.</param>
         /// <param name="blitParam">Parameters for the blit operation.</param>
         /// <param name="targetParams">Parameters for the blit target.</param>
+        [Obsolete("ImageFilters.Blit is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
         public static void Blit(CommandBuffer cmd, in BlitParams blitParam, in TargetParams targetParams)
         {
             BlitInternal(cmd, blitParam, targetParams);
@@ -430,6 +440,7 @@ namespace Unity.XR.CompositionLayers.Rendering
         /// </summary>
         /// <param name="cmd">The command buffer to use.</param>
         /// <param name="mirrorViewParams">Parameters for the mirror view blit operation.</param>
+#pragma warning disable CS0618
         static void BlitInternal(CommandBuffer cmd, in BlitParams blitParam, in TargetParams targetParams)
         {
             if (blitParam.sourceTexture == null)
@@ -532,6 +543,7 @@ namespace Unity.XR.CompositionLayers.Rendering
             if (targetParams.renderTarget != null)
                 cmd.SetRenderTarget(-1);
         }
+#pragma warning restore CS0618
 
         static void SetBlend(MaterialPropertyBlock materialProperty, BlendMode srcBlend, BlendMode dstBlend, BlendMode alphaSrcBlend, BlendMode alphaDstBlend)
         {
@@ -577,6 +589,7 @@ namespace Unity.XR.CompositionLayers.Rendering
         /// </summary>
         /// <param name="cmd">The command buffer to use.</param>
         /// <param name="mirrorViewParams">Parameters for the mirror view blit operation.</param>
+        [Obsolete("ImageFilters.BlitMirrorView is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
         public static void BlitMirrorView(CommandBuffer cmd, in MirrorViewParams mirrorViewParams)
         {
             if (cmd == null || mirrorViewParams.displaySubsystem == null || mirrorViewParams.mainCamera == null || mirrorViewParams.mirrorViewCamera == null || mirrorViewParams.blitMode == XRMirrorViewBlitMode.None)
@@ -704,6 +717,7 @@ namespace Unity.XR.CompositionLayers.Rendering
             return new Vector4(flipProj ? -1.0f : 1.0f, 0.0f, 0.0f, 0.0f); // projectionParams.yzw aren't used yet.
         }
 
+#pragma warning disable CS0618
         static XRDisplaySubsystem.XRRenderParameter GetRenderParameter(in MirrorViewParams mirrorViewParams, int stereoEyeIndex)
         {
             int blitParamIndex = 0;
@@ -723,6 +737,7 @@ namespace Unity.XR.CompositionLayers.Rendering
 
             return new XRDisplaySubsystem.XRRenderParameter();
         }
+#pragma warning restore CS0618
 
         static int GetStereoEyeIndex(int blitMode, int blitParamIndex)
         {

@@ -246,7 +246,7 @@ namespace Unity.XR.CompositionLayers.Extensions.Editor
                 foreach (var targetObject in serializedObject.targetObjects)
                 {
                     if (targetObject is CompositionLayerExtension layerExtension)
-                        layerExtension.ReportStateChange?.Invoke();
+                        layerExtension.ReportChange();
                 }
             }
         }

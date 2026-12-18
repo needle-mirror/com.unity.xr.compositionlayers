@@ -12,7 +12,7 @@ namespace Unity.XR.CompositionLayers.Emulation
         /// <summary>
         ///  The type of the <see cref="UnityEngine.XR.CompositionLayers.Layers.LayerData"/> this <see cref="EmulatedLayerData"/> is used to emulate.
         /// </summary>
-        public Type LayerDataType;
+        public Type LayerDataType { get; }
 
         /// <summary>
         /// Attribute used to designate what <see cref="UnityEngine.XR.CompositionLayers.Layers.LayerData"/> the
@@ -21,7 +21,7 @@ namespace Unity.XR.CompositionLayers.Emulation
         /// <param name="layerDataType">Type of <see cref="EmulatedLayerData"/></param>
         public EmulatedLayerDataTypeAttribute(Type layerDataType)
         {
-            this.LayerDataType = layerDataType;
+            LayerDataType = layerDataType;
         }
     }
 }

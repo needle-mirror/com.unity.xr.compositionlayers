@@ -228,7 +228,7 @@ namespace Unity.XR.CompositionLayers.Emulation
                             int eyeIndex = 0;
                             Texture texture = null;
 #if UNITY_EDITOR
-                            if (texturesExtension.sourceTexture == TexturesExtension.SourceTextureEnum.AndroidSurface)
+                            if (texturesExtension.SourceTexture == TexturesExtension.SourceTextureEnum.AndroidSurface)
                             {
                                 var layerDataType = CompositionLayer.LayerData.GetType();
                                 if ((layerDataType == typeof(QuadLayerData)) ||

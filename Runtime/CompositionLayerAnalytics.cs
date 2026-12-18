@@ -131,6 +131,7 @@ namespace Unity.XR.CompositionLayers
     }
 
 #if UNITY_EDITOR && ENABLE_CLOUD_SERVICES_ANALYTICS && UNITY_ANALYTICS
+    [System.Obsolete("CompositionLayerAnalyticsBuildProcessor is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
     public class CompositionLayerAnalyticsBuildProcessor : IPostprocessBuildWithReport
 
     {

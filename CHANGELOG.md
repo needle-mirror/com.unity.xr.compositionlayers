@@ -8,6 +8,34 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] - 2026-12-18
+
+### Added
+* Added `TexturesExtension.SourceTexture` and `CompositionLayerManager.MainCameraCache`, which replace `sourceTexture` and `mainCameraCache`.
+* Added the `CompositionLayerDataAttribute.SuggestedExtensionTypes` property, which reads and writes the value of the misspelled `SuggestedExtenstionTypes` field and works as an attribute named argument.
+* Added the protected `LayerUIScale` properties `TexturesExtension`, `CanvasRect`, `CanvasSizeX`, `CanvasSizeY`, `CanvasScaleX` and `CanvasScaleY`, which read and write the values of the fields they replace.
+* Added the `MirrorViewRenderer.AlphaBlendMode` property, which reads and writes the value of the `AlphaMode` field.
+* Added the protected `CompositionLayerExtension.ReportChange` and `LayerData.ReportChange` methods, which report a state change that `UpdateValue` can't detect, for example when a collection or texture is modified in place.
+
+### Deprecated
+* Deprecated `TexturesExtension.sourceTexture` and `CompositionLayerManager.mainCameraCache`. Use `SourceTexture` and `MainCameraCache` instead. The old names will be removed in a future release.
+* Deprecated the `CompositionLayerDataAttribute.SuggestedExtenstionTypes` field. Use the `SuggestedExtensionTypes` property instead. The field remains so existing attribute usages keep compiling, and it will be removed in a future release.
+* Deprecated the protected `LayerUIScale` fields `texturesExtension`, `canvasRect`, `canvasSizeX`, `canvasSizeY`, `canvasScaleX` and `canvasScaleY`. Use the new protected properties instead. The fields remain so subclasses keep compiling, and they will be removed in a future release.
+* Deprecated calling `CompositionLayerExtension.Awake`, `OnEnable`, `OnDisable`, and `OnDestroy` directly. Unity invokes these callbacks itself, and calling them by hand can register or unregister an extension twice. They are marked obsolete and will become `protected` in a future release. Overrides keep working and compile with a warning that they override an obsolete member.
+* Deprecated the following types, which are helpers, custom editors, and build machinery that Unity discovers by reflection: `CompositionLayerAnalyticsBuildProcessor`, `CompositionLayerProjectValidation`, `CompositionLayerProjectValidationRuleSetup`, `CompositionLayerBuildValidationRule`, `CompositionLayersRuntimeSettingsEditor`, `UIHandleEditor`, `UIFocusEditor`, `InteractiveUIMirrorEditor`, `InteractableUIMirrorResolutionEditor`, `MirrorViewRendererEditor`, `ProjectionEyeRigUtil` and `GraphicsSettingsHelpers`. They keep working exactly as before, and code that references them compiles with a warning. They will be removed in a future release.
+* Deprecated the `ImageFilters` members that only the package and its platform providers use: the `RenderPipeline` enum, the `HDRParams`, `BlitParams`, `TargetParams` and `MirrorViewParams` structs, and the `Blit`, `BlitMirrorView`, `BeginBatch` and `EndBatch` methods. `ImageFilters.AlphaMode`, which `MirrorViewRenderer` exposes, is unchanged. They keep working and compile with a warning, and will be removed in a future release.
+* Deprecated the `MirrorViewRenderer.AlphaMode` field. Use the `AlphaBlendMode` property instead. The field remains so code that passes it by `ref` or `out` keeps compiling, and it will be removed in a future release.
+* Deprecated `CompositionLayersRuntimeSettings.Instance`. It has no replacement. Configure the settings in the **Inspector** of the `CompositionLayersRuntimeSettings` asset. `Instance` keeps working, and it will be removed in a future release.
+* Deprecated `CompositionLayersRuntimeSettings.EmulationInStandalone`. The **Emulation In Standalone** setting keeps working, and code that reads the property compiles with a warning. It will be removed in a future release.
+* Deprecated the `CompositionLayerExtension.ReportStateChange` and `LayerData.ReportStateChange` fields. Call `ReportChange` instead. The fields keep working, and they will become internal in a future release.
+* Deprecated the `CompositionLayersRuntimeSettings` splash screen properties `PassthroughSplashScreenEnabled`, `EnableSplashScreen`, `SplashImage`, `BackgroundType`, `BackgroundColor`, `SplashDuration`, `FadeInDuration`, `FadeOutDuration`, `FollowSpeed`, `FollowDistance`, `LockToHorizon`, `LayerType`, `QuadLayerData` and `CylinderLayerData`. They have no replacement, because splash screen settings are configured in the **Inspector** of the `CompositionLayersRuntimeSettings` asset and aren't meant to be read from scripts. The splash screen settings and their behavior are unchanged, and code that reads these properties compiles with a warning. They will be removed in a future release.
+
+### Changed
+* Changed the Editor to remove a Projection Eye Rig's cameras when a script changes the layer to another layer type, whether the layer renders natively or through emulation. You can undo the change.
+
+### Fixed
+* Fixed Projection Eye Rig layers so they keep their cameras and continue to render when composition layer emulation restarts, such as when you turn the **Emulation In Scene** setting off and on in **Edit** > **Preferences** > **XR** > **Composition Layers**. ([UUM-160120](https://issuetracker.unity3d.com/product/unity/issues/guid/UUM-160120))
+
 ## [2.6.1] - 2026-10-16
 
 ### Removed
@@ -74,7 +102,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 * Fixed `ScriptableSingleton` warning log when first launching a project with the composition layers package.
 
 ### Changed
-* Changed `InteractactableUIMirror` Cameras so they are visible in the inspector
+* Changed `InteractableUIMirror` Cameras so they are visible in the inspector
 * Changed how CompositionLayerManager initializes `LayerInfo.Id` to use its own generated unique ids instead of `GetInstanceID()` or `GetEntityID()`.
 
 ## [2.3.0] - 2025-12-15
@@ -124,12 +152,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [1.0.0] - 2024-10-09
 
 ### Added
-* Added Default Layer Support allows for the creation of a default layer and rearragment of the default layer order.
+* Added Default Layer Support allows for the creation of a default layer and rearrangement of the default layer order.
 * Added Composition Layer Sample Scene to demonstrate the use of Composition Layers in a scene.
-* Added Composition Layer Android Sample Surface Scene to demonstrate the use of Andriods External Surface in a scene.
-* Added supporing HDR Tonemapping extension. It allows to set HDR parameters for each layer.
-* Added supporting MirrorViewRenderer. It provides to draw mirror view rendering with layers on XR.
-* Added supporting automatically renderer feature settings on URP and HDRP.
+* Added Composition Layer Android Sample Surface Scene to demonstrate the use of Androids External Surface in a scene.
+* Added support for HDR Tonemapping extension. It allows to set HDR parameters for each layer.
+* Added support for MirrorViewRenderer. It provides to draw mirror view rendering with layers on XR.
+* Added support for automatically renderer feature settings on URP and HDRP.
 
 ### Fixed
 * Fixed Interactable UI Scalings are now consistent between editor and build.

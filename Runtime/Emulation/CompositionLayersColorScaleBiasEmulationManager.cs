@@ -93,7 +93,7 @@ namespace Unity.XR.CompositionLayers.Emulation
         {
             if (s_MainCamera == null)
             {
-                s_MainCamera = CompositionLayerManager.mainCameraCache;
+                s_MainCamera = CompositionLayerManager.MainCameraCache;
             }
         }
 

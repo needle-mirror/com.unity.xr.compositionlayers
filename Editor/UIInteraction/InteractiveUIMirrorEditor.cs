@@ -14,6 +14,7 @@ namespace Unity.XR.CompositionLayers.UIInteraction.Editor
     /// Directs Users to install the XR Interaction Toolkit.
     /// </summary>
     [CustomEditor(typeof(InteractableUIMirror))]
+    [System.Obsolete("InteractiveUIMirrorEditor is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
     public partial class InteractiveUIMirrorEditor : UnityEditor.Editor
     {
 #if LIFECYCLE_APIS_AVAILABLE
@@ -108,6 +109,7 @@ namespace Unity.XR.CompositionLayers.UIInteraction.Editor
     /// resolution, which is driven by the Canvas width and height.
     /// </summary>
     [CustomEditor(typeof(InteractableUIMirror))]
+    [System.Obsolete("InteractableUIMirrorResolutionEditor is not intended for use outside the Composition Layers package. It is obsolete as of Composition Layers 2.7.0 and will be removed in a future release.")]
     public class InteractableUIMirrorResolutionEditor : UnityEditor.Editor
     {
         public override bool RequiresConstantRepaint() => true;

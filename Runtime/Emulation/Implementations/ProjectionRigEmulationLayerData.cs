@@ -19,7 +19,7 @@ namespace Unity.XR.CompositionLayers.Emulation.Implementations
 
         public const int k_LayerIndexAfterDefaults = 7;
 
-        Camera MainCamera => CompositionLayerManager.mainCameraCache;
+        Camera MainCamera => CompositionLayerManager.MainCameraCache;
 
         // Caches the last supported camera so this object knows which camera it's preparing command buffers for.
         Camera currentSupportedCamera;
@@ -29,7 +29,6 @@ namespace Unity.XR.CompositionLayers.Emulation.Implementations
         internal Camera rightCam;
         RenderTexture m_emulationLeftEyeTexture;
         RenderTexture m_emulationRightEyeTexture;
-        bool exitingPlayMode;
 
 #if !UNITY_RENDER_PIPELINES_UNIVERSAL_17_0_0_OR_NEWER
         // Caches a command buffer to use during play mode.
@@ -38,13 +37,6 @@ namespace Unity.XR.CompositionLayers.Emulation.Implementations
 #endif
 
         int m_CachedLayerId;
-
-        public ProjectionRigEmulationLayerData()
-        {
-#if UNITY_EDITOR
-            EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
-#endif
-        }
 
         protected internal override void UpdateEmulatedLayerData()
         {
@@ -158,80 +150,48 @@ namespace Unity.XR.CompositionLayers.Emulation.Implementations
             }
         }
 
-#if UNITY_EDITOR
-        private void OnPlayModeStateChanged(PlayModeStateChange state)
+        // Clears only references to this object's textures, which another provider may have replaced.
+        void ReleaseEyeTextures()
         {
-            exitingPlayMode = state == PlayModeStateChange.ExitingPlayMode;
-        }
-#endif
-        private void DestroyRig()
-        {
-#if UNITY_EDITOR
-            // Don't destroy the layer inside of play mode
-            // as all changes will be reverted on unplay
-            if (exitingPlayMode) return;
+            if (leftCam != null && leftCam.targetTexture == m_emulationLeftEyeTexture)
+                leftCam.targetTexture = null;
 
-            if (CompositionLayer == null) return;
+            if (rightCam != null && rightCam.targetTexture == m_emulationRightEyeTexture)
+                rightCam.targetTexture = null;
 
             var layer = CompositionLayer;
-            var textExt = layer.GetComponent<TexturesExtension>();
-
-            if (layer == null || textExt == null) return;
-
-            // Remove references on the TextureExtension
-            if (textExt != null)
+            var texturesExtension = layer != null ? layer.GetComponent<TexturesExtension>() : null;
+            if (texturesExtension != null)
             {
-                textExt.LeftTexture = null;
-                textExt.RightTexture = null;
+                if (texturesExtension.LeftTexture == m_emulationLeftEyeTexture)
+                    texturesExtension.LeftTexture = null;
 
-                // Show the TextureExtension component
-                textExt.hideFlags = HideFlags.None;
+                if (texturesExtension.RightTexture == m_emulationRightEyeTexture)
+                    texturesExtension.RightTexture = null;
             }
 
-            // Destroy the cameras
-            if (leftCam != null)
-            {
-                leftCam.targetTexture = null;
-                GameObject.DestroyImmediate(leftCam.gameObject);
-            }
+            ReleaseTexture(ref m_emulationLeftEyeTexture);
+            ReleaseTexture(ref m_emulationRightEyeTexture);
+        }
 
-            if (rightCam != null)
-            {
-                rightCam.targetTexture = null;
-                GameObject.DestroyImmediate(rightCam.gameObject);
-            }
+        static void ReleaseTexture(ref RenderTexture texture)
+        {
+            if (texture == null)
+                return;
 
-            // Release render textures
-            if (m_emulationLeftEyeTexture != null)
-            {
-                m_emulationLeftEyeTexture.Release();
-                UnityEngine.Object.DestroyImmediate(m_emulationLeftEyeTexture);
-                m_emulationLeftEyeTexture = null;
-            }
-
-            if (m_emulationRightEyeTexture != null)
-            {
-                m_emulationRightEyeTexture.Release();
-                UnityEngine.Object.DestroyImmediate(m_emulationRightEyeTexture);
-                m_emulationRightEyeTexture = null;
-            }
-
-            // Reset to default layer
-            Transform.gameObject.layer = 0;
-#endif
+            texture.Release();
+            UnityEngine.Object.DestroyImmediate(texture);
+            texture = null;
         }
 
         /// <summary>
-        /// There are three ways this object may be Disposed
-        ///     The layer is changed from it's current type.
-        ///     The layer is destroyed or deleted.
-        ///     Playmode is exited.
+        /// Releases what emulation created. The rig's cameras and components belong to the scene and stay; changing
+        /// the layer type removes them instead.
         /// </summary>
         public override void Dispose()
         {
+            ReleaseEyeTextures();
 #if UNITY_EDITOR
-            EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
-            DestroyRig();
             SceneEmulatedProjectionRig.DestroyAllEmulatedRigsForLayerId(m_CachedLayerId);
 #endif
             base.Dispose();
@@ -279,7 +239,7 @@ namespace Unity.XR.CompositionLayers.Emulation.Implementations
             }
 
             var isSupported = EmulatedCompositionLayerUtils.IsRuntimeEmulationSupported()
-                && camera == CompositionLayerManager.mainCameraCache;
+                && camera == CompositionLayerManager.MainCameraCache;
 
             currentSupportedCamera = isSupported ? camera : null;
             return isSupported;

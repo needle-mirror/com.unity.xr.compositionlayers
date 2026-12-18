@@ -241,6 +241,7 @@ namespace Unity.XR.CompositionLayers.Extensions.Editor
             var renderTexture = new RenderTexture(renderTextureDesc);
             renderTexture.Create();
 
+#pragma warning disable CS0618
             var blitParams = new ImageFilters.BlitParams(tempTexture);
 
             var targetParams = new ImageFilters.TargetParams(renderTexture);
@@ -250,6 +251,7 @@ namespace Unity.XR.CompositionLayers.Extensions.Editor
             targetParams.hdrParams.maxDisplayNits = maxDisplayNits;
 
             ImageFilters.Blit(blitParams, targetParams);
+#pragma warning restore CS0618
 
             Texture2D.DestroyImmediate(tempTexture);
 

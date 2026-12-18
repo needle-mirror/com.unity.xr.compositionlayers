@@ -176,7 +176,9 @@ namespace Unity.XR.CompositionLayers.Layers.Editor
             {
                 if (targetObject is CompositionLayer compLayer && compLayer.LayerData != null)
                 {
+#pragma warning disable CS0618
                     compLayer.LayerData.ReportStateChange = compLayer.ReportStateChange;
+#pragma warning restore CS0618
                 }
             }
 

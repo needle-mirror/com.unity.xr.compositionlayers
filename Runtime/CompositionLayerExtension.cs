@@ -54,8 +54,9 @@ namespace Unity.XR.CompositionLayers
         public abstract unsafe void* GetNativeStructPtr();
 
         /// <summary>
-        /// Report state change for the <see cref="Unity.XR.CompositionLayers.CompositionLayer"/> associated with this <see cref="CompositionLayerExtension"/>.
+        /// Obsolete. Call <see cref="ReportChange"/> instead.
         /// </summary>
+        [Obsolete("ReportStateChange is obsolete as of Composition Layers 2.7.0, and it will become internal in a future release. Call ReportChange to report a state change instead.")]
         protected internal Action ReportStateChange;
 
         private CompositionLayer CompositionLayer
@@ -71,7 +72,13 @@ namespace Unity.XR.CompositionLayers
         private CompositionLayer m_compositionLayer;
 
         /// <inheritdoc cref="MonoBehaviour"/>
+        [Obsolete("Awake is a Unity callback that the package drives. Calling it directly is obsolete as of Composition Layers 2.7.0, and it will become protected in a future release.")]
         public virtual void Awake()
+        {
+            InitializeStateChangeReporting();
+        }
+
+        internal void InitializeStateChangeReporting()
         {
             m_compositionLayer = gameObject.GetComponent<CompositionLayer>();
             if (!m_compositionLayer)
@@ -80,11 +87,14 @@ namespace Unity.XR.CompositionLayers
             }
             else
             {
+#pragma warning disable CS0618
                 ReportStateChange = m_compositionLayer.ReportStateChange;
+#pragma warning restore CS0618
             }
         }
 
         /// <inheritdoc cref="MonoBehaviour"/>
+        [Obsolete("OnDestroy is a Unity callback that the package drives. Calling it directly is obsolete as of Composition Layers 2.7.0, and it will become protected in a future release.")]
         public virtual void OnDestroy()
         {
             ReportStateChange?.Invoke();
@@ -92,6 +102,7 @@ namespace Unity.XR.CompositionLayers
         }
 
         /// <inheritdoc cref="MonoBehaviour"/>
+        [Obsolete("OnEnable is a Unity callback that the package drives. Calling it directly is obsolete as of Composition Layers 2.7.0, and it will become protected in a future release.")]
         public virtual void OnEnable()
         {
             if (!CompositionLayer.Extensions.Contains(this))
@@ -102,6 +113,7 @@ namespace Unity.XR.CompositionLayers
         }
 
         /// <inheritdoc cref="MonoBehaviour"/>
+        [Obsolete("OnDisable is a Unity callback that the package drives. Calling it directly is obsolete as of Composition Layers 2.7.0, and it will become protected in a future release.")]
         public virtual void OnDisable()
         {
             if (CompositionLayer != null)
@@ -121,11 +133,23 @@ namespace Unity.XR.CompositionLayers
         {
             if (!(oldValue?.Equals(newValue) ?? false))
             {
-                ReportStateChange?.Invoke();
+                ReportChange();
                 return newValue;
             }
 
             return oldValue;
+        }
+
+        /// <summary>
+        /// Reports to the layer provider that this extension's state changed in a way that
+        /// <see cref="UpdateValue{T}"/> cannot detect, for example when a collection or texture it
+        /// references is modified in place.
+        /// </summary>
+        protected internal void ReportChange()
+        {
+#pragma warning disable CS0618
+            ReportStateChange?.Invoke();
+#pragma warning restore CS0618
         }
     }
 }
